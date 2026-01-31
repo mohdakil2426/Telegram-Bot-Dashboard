@@ -1,0 +1,497 @@
+import { Moon, Sun, Monitor, Palette, Sparkles, Check, Eye, EyeOff } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { cn } from '@/lib/utils';
+import { useTheme } from '@/hooks/useTheme';
+import { toast } from 'sonner';
+import TiltCard from '@/components/TiltCard';
+import { FadeIn } from '@/components/PageTransition';
+import { motion, AnimatePresence } from 'framer-motion';
+
+// Theme Option Card
+interface ThemeOptionProps {
+  label: string;
+  description: string;
+  icon: React.ElementType;
+  isSelected: boolean;
+  onClick: () => void;
+  preview: React.ReactNode;
+  index: number;
+}
+
+function ThemeOption({ label, description, icon: Icon, isSelected, onClick, preview, index }: ThemeOptionProps) {
+  return (
+    <motion.button
+      onClick={onClick}
+      className={cn(
+        "relative p-4 rounded-2xl border-2 transition-all duration-300 text-left group overflow-hidden",
+        isSelected 
+          ? "border-primary bg-primary/5" 
+          : "border-[var(--nezuko-border)] bg-[var(--nezuko-surface)] hover:border-[var(--nezuko-border-hover)] hover:bg-[var(--nezuko-surface-hover)]"
+      )}
+      whileHover={{ scale: 1.02, y: -2 }}
+      whileTap={{ scale: 0.98 }}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.1 }}
+    >
+      <AnimatePresence>
+        {isSelected && (
+          <motion.div 
+            className="absolute top-3 right-3 w-6 h-6 rounded-full bg-primary flex items-center justify-center"
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            exit={{ scale: 0 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 15 }}
+          >
+            <Check className="w-4 h-4 text-white" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      
+      {/* Glow effect */}
+      <motion.div
+        className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+        style={{
+          background: isSelected ? 'radial-gradient(circle at center, rgba(168, 85, 247, 0.1), transparent 70%)' : 'none',
+        }}
+      />
+      
+      <div className="flex items-start gap-4 relative z-10">
+        <motion.div 
+          className={cn(
+            "w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300",
+            isSelected ? "bg-primary text-white" : "bg-[var(--nezuko-surface-hover)] text-[var(--text-muted)] group-hover:text-[var(--text-primary)]"
+          )}
+          whileHover={{ scale: 1.1, rotate: 5 }}
+        >
+          <Icon className="w-6 h-6" />
+        </motion.div>
+        <div className="flex-1">
+          <h4 className={cn("font-semibold transition-colors", isSelected ? "text-primary" : "text-[var(--text-primary)]")}>
+            {label}
+          </h4>
+          <p className="text-xs text-[var(--text-muted)] mt-1">{description}</p>
+        </div>
+      </div>
+      
+      {/* Preview */}
+      <div className="mt-4 h-20 rounded-xl overflow-hidden border border-[var(--nezuko-border)]">
+        {preview}
+      </div>
+    </motion.button>
+  );
+}
+
+// Accent Color Option
+interface AccentColorProps {
+  color: string;
+  name: string;
+  isSelected: boolean;
+  onClick: () => void;
+  index: number;
+}
+
+function AccentColorOption({ color, name, isSelected, onClick, index }: AccentColorProps) {
+  return (
+    <motion.button
+      onClick={onClick}
+      className="flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 group"
+      whileHover={{ scale: 1.05, y: -2 }}
+      whileTap={{ scale: 0.95 }}
+      initial={{ opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ delay: index * 0.05, type: 'spring', stiffness: 400, damping: 15 }}
+    >
+      <motion.div 
+        className={cn(
+          "w-12 h-12 rounded-full transition-all duration-300 flex items-center justify-center border-2",
+          isSelected ? "scale-110" : "group-hover:scale-105"
+        )}
+        style={{ 
+          backgroundColor: color, 
+          borderColor: isSelected ? 'var(--text-primary)' : 'transparent',
+          boxShadow: isSelected ? `0 0 25px ${color}` : 'none'
+        }}
+        animate={isSelected ? {
+          boxShadow: [`0 0 20px ${color}`, `0 0 30px ${color}`, `0 0 20px ${color}`]
+        } : {}}
+        transition={{ duration: 2, repeat: Infinity }}
+      >
+        <AnimatePresence>
+          {isSelected && (
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 15 }}
+            >
+              <Check className="w-5 h-5 text-white" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.div>
+      <span className={cn("text-xs font-medium transition-colors", isSelected ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]")}>
+        {name}
+      </span>
+    </motion.button>
+  );
+}
+
+// Setting Section
+interface SettingSectionProps {
+  title: string;
+  description: string;
+  icon: React.ElementType;
+  children: React.ReactNode;
+  delay?: number;
+}
+
+function SettingSection({ title, description, icon: Icon, children, delay = 0 }: SettingSectionProps) {
+  return (
+    <TiltCard className="p-6" index={0} glowColor="rgba(168, 85, 247, 0.1)">
+      <FadeIn delay={delay}>
+        <div className="flex items-start gap-4 mb-6">
+          <motion.div 
+            className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center text-primary"
+            whileHover={{ scale: 1.1, rotate: 5 }}
+          >
+            <Icon className="w-5 h-5" />
+          </motion.div>
+          <div>
+            <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>{title}</h3>
+            <p className="text-sm text-[var(--text-muted)]">{description}</p>
+          </div>
+        </div>
+        {children}
+      </FadeIn>
+    </TiltCard>
+  );
+}
+
+// Light Preview
+function LightPreview() {
+  return (
+    <div className="w-full h-full bg-gray-100 p-3 flex flex-col gap-2">
+      <div className="h-3 w-3/4 bg-gray-300 rounded" />
+      <div className="h-2 w-1/2 bg-gray-200 rounded" />
+      <div className="flex gap-2 mt-auto">
+        <div className="h-6 w-12 bg-purple-500 rounded" />
+        <div className="h-6 w-12 bg-gray-300 rounded" />
+      </div>
+    </div>
+  );
+}
+
+// Dark Preview
+function DarkPreview() {
+  return (
+    <div className="w-full h-full bg-[#0f1014] p-3 flex flex-col gap-2">
+      <div className="h-3 w-3/4 bg-gray-700 rounded" />
+      <div className="h-2 w-1/2 bg-gray-800 rounded" />
+      <div className="flex gap-2 mt-auto">
+        <div className="h-6 w-12 bg-purple-500 rounded" />
+        <div className="h-6 w-12 bg-gray-700 rounded" />
+      </div>
+    </div>
+  );
+}
+
+// System Preview
+function SystemPreview() {
+  return (
+    <div className="w-full h-full relative">
+      <div className="absolute inset-0 bg-gradient-to-r from-gray-100 to-[#0f1014] p-3 flex flex-col gap-2">
+        <div className="h-3 w-3/4 bg-gradient-to-r from-gray-300 to-gray-700 rounded" />
+        <div className="h-2 w-1/2 bg-gradient-to-r from-gray-200 to-gray-800 rounded" />
+        <div className="flex gap-2 mt-auto">
+          <div className="h-6 w-12 bg-gradient-to-r from-purple-400 to-purple-500 rounded" />
+          <div className="h-6 w-12 bg-gradient-to-r from-gray-300 to-gray-700 rounded" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Settings() {
+  const { 
+    theme, 
+    setTheme, 
+    resolvedTheme, 
+    accentColor, 
+    setAccentColor,
+    animations,
+    setAnimations,
+    glassEffects,
+    setGlassEffects,
+    reducedMotion,
+    setReducedMotion 
+  } = useTheme();
+
+  const accentColors = [
+    { color: '#a855f7', name: 'Purple' },
+    { color: '#3b82f6', name: 'Blue' },
+    { color: '#22c55e', name: 'Green' },
+    { color: '#f59e0b', name: 'Amber' },
+    { color: '#ef4444', name: 'Red' },
+    { color: '#ec4899', name: 'Pink' },
+    { color: '#06b6d4', name: 'Cyan' },
+    { color: '#f97316', name: 'Orange' },
+  ];
+
+  const handleSave = () => {
+    toast.success('Appearance settings saved', {
+      description: 'Your preferences have been updated.',
+    });
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <FadeIn>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+              Appearance <span className="gradient-text">Settings</span>
+            </h1>
+            <p className="text-[var(--text-muted)] mt-1 text-sm">Customize how Nezuko looks and feels.</p>
+          </div>
+          <motion.button
+            onClick={handleSave}
+            className="flex items-center gap-2 bg-primary hover:opacity-90 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all duration-300"
+            style={{ boxShadow: `0 4px 20px -5px ${accentColor}50` }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            <Sparkles className="w-4 h-4" />
+            Save Changes
+          </motion.button>
+        </div>
+      </FadeIn>
+
+      {/* Theme Selection */}
+      <SettingSection
+        title="Theme"
+        description="Choose your preferred color scheme."
+        icon={Palette}
+        delay={0.1}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <ThemeOption
+            label="Light"
+            description="Clean and bright"
+            icon={Sun}
+            isSelected={theme === 'light'}
+            onClick={() => setTheme('light')}
+            preview={<LightPreview />}
+            index={0}
+          />
+          <ThemeOption
+            label="Dark"
+            description="Easy on the eyes"
+            icon={Moon}
+            isSelected={theme === 'dark'}
+            onClick={() => setTheme('dark')}
+            preview={<DarkPreview />}
+            index={1}
+          />
+          <ThemeOption
+            label="System"
+            description="Follows your device"
+            icon={Monitor}
+            isSelected={theme === 'system'}
+            onClick={() => setTheme('system')}
+            preview={<SystemPreview />}
+            index={2}
+          />
+        </div>
+      </SettingSection>
+
+      {/* Accent Color */}
+      <SettingSection
+        title="Accent Color"
+        description="Pick a color that matches your style."
+        icon={Palette}
+        delay={0.2}
+      >
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+          {accentColors.map(({ color, name }, idx) => (
+            <AccentColorOption
+              key={color}
+              color={color}
+              name={name}
+              isSelected={accentColor === color}
+              onClick={() => setAccentColor(color as typeof accentColor)}
+              index={idx}
+            />
+          ))}
+        </div>
+      </SettingSection>
+
+      {/* Effects & Animations */}
+      <SettingSection
+        title="Effects & Animations"
+        description="Control visual effects and motion."
+        icon={Sparkles}
+        delay={0.3}
+      >
+        <div className="space-y-5">
+          {/* Animations */}
+          <motion.div 
+            className="flex items-center justify-between py-2"
+            whileHover={{ x: 5 }}
+          >
+            <div className="flex items-center gap-3">
+              <motion.div 
+                className={cn(
+                  "w-10 h-10 rounded-lg flex items-center justify-center transition-colors",
+                  animations ? "bg-primary/10 text-primary" : "bg-[var(--nezuko-surface-hover)] text-[var(--text-muted)]"
+                )}
+                animate={animations ? { rotate: [0, 10, -10, 0] } : {}}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                <Sparkles className="w-5 h-5" />
+              </motion.div>
+              <div>
+                <p className="font-medium" style={{ color: 'var(--text-primary)' }}>Animations</p>
+                <p className="text-xs text-[var(--text-muted)]">Enable smooth transitions and micro-interactions</p>
+              </div>
+            </div>
+            <Switch
+              checked={animations}
+              onCheckedChange={setAnimations}
+              className="data-[state=checked]:bg-primary"
+            />
+          </motion.div>
+
+          {/* Glass Effects */}
+          <motion.div 
+            className="flex items-center justify-between py-2 border-t border-[var(--nezuko-border)]/50"
+            whileHover={{ x: 5 }}
+          >
+            <div className="flex items-center gap-3">
+              <motion.div 
+                className={cn(
+                  "w-10 h-10 rounded-lg flex items-center justify-center transition-colors",
+                  glassEffects ? "bg-primary/10 text-primary" : "bg-[var(--nezuko-surface-hover)] text-[var(--text-muted)]"
+                )}
+                whileHover={{ scale: 1.1 }}
+              >
+                <AnimatePresence mode="wait">
+                  {glassEffects ? (
+                    <motion.div
+                      key="eye"
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      exit={{ scale: 0 }}
+                    >
+                      <Eye className="w-5 h-5" />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="eyeoff"
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      exit={{ scale: 0 }}
+                    >
+                      <EyeOff className="w-5 h-5" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+              <div>
+                <p className="font-medium" style={{ color: 'var(--text-primary)' }}>Glass Effects</p>
+                <p className="text-xs text-[var(--text-muted)]">Enable frosted glass styling on cards</p>
+              </div>
+            </div>
+            <Switch
+              checked={glassEffects}
+              onCheckedChange={setGlassEffects}
+              className="data-[state=checked]:bg-primary"
+            />
+          </motion.div>
+
+          {/* Reduced Motion */}
+          <motion.div 
+            className="flex items-center justify-between py-2 border-t border-[var(--nezuko-border)]/50"
+            whileHover={{ x: 5 }}
+          >
+            <div className="flex items-center gap-3">
+              <motion.div 
+                className={cn(
+                  "w-10 h-10 rounded-lg flex items-center justify-center transition-colors",
+                  reducedMotion ? "bg-yellow-500/10 text-yellow-500" : "bg-[var(--nezuko-surface-hover)] text-[var(--text-muted)]"
+                )}
+                whileHover={{ scale: 1.1 }}
+              >
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </motion.div>
+              <div>
+                <p className="font-medium" style={{ color: 'var(--text-primary)' }}>Reduced Motion</p>
+                <p className="text-xs text-[var(--text-muted)]">Minimize animations for accessibility</p>
+              </div>
+            </div>
+            <Switch
+              checked={reducedMotion}
+              onCheckedChange={setReducedMotion}
+              className="data-[state=checked]:bg-yellow-500"
+            />
+          </motion.div>
+        </div>
+      </SettingSection>
+
+      {/* Preview Card */}
+      <TiltCard className="p-8 text-center" index={1} glowColor={`${accentColor}15`}>
+        <FadeIn delay={0.4}>
+          <motion.div 
+            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4"
+            style={{ background: `${accentColor}20` }}
+            animate={{ 
+              boxShadow: [`0 0 20px ${accentColor}30`, `0 0 40px ${accentColor}50`, `0 0 20px ${accentColor}30`]
+            }}
+            transition={{ duration: 2, repeat: Infinity }}
+          >
+            <Sparkles className="w-8 h-8" style={{ color: accentColor }} />
+          </motion.div>
+          <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
+            Preview Your Changes
+          </h3>
+          <p className="text-sm text-[var(--text-muted)] mb-6 max-w-md mx-auto">
+            Your appearance settings will be applied immediately. Toggle between light and dark mode to see the difference.
+          </p>
+          <div className="flex items-center justify-center gap-4 flex-wrap">
+            <motion.div 
+              className="flex items-center gap-2 px-4 py-2 rounded-lg"
+              style={{ background: `${accentColor}15` }}
+              whileHover={{ scale: 1.05 }}
+            >
+              <motion.div 
+                className="w-2 h-2 rounded-full" 
+                style={{ backgroundColor: accentColor, boxShadow: `0 0 8px ${accentColor}` }}
+                animate={{ scale: [1, 1.2, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+              <span className="text-xs text-[var(--text-muted)]">
+                Current: {resolvedTheme === 'dark' ? 'Dark' : 'Light'} Mode
+              </span>
+            </motion.div>
+            <motion.div 
+              className="flex items-center gap-2 px-4 py-2 rounded-lg"
+              style={{ background: `${accentColor}15` }}
+              whileHover={{ scale: 1.05 }}
+            >
+              <div 
+                className="w-3 h-3 rounded-full" 
+                style={{ backgroundColor: accentColor }} 
+              />
+              <span className="text-xs text-[var(--text-muted)]">
+                Accent: {accentColors.find(c => c.color === accentColor)?.name || 'Purple'}
+              </span>
+            </motion.div>
+          </div>
+        </FadeIn>
+      </TiltCard>
+    </div>
+  );
+}

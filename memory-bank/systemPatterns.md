@@ -1,0 +1,332 @@
+# System Patterns: Nezuko Dashboard
+
+## Architecture Overview
+
+The application follows a **component-based architecture** with clear separation of concerns:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        App.tsx                              │
+│  ┌─────────────┐  ┌──────────────┐  ┌─────────────────────┐ │
+│  │AuthProvider │  │ ThemeProvider│  │   BrowserRouter     │ │
+│  └──────┬──────┘  └──────┬───────┘  └──────────┬──────────┘ │
+│         └─────────────────┴─────────────────────┘            │
+│                            │                                │
+│                    ┌─────────▼──────────┐                   │
+│                    │   AppRoutes        │                   │
+│                    └─────────┬──────────┘                   │
+└──────────────────────────────┼──────────────────────────────┘
+                               │
+        ┌──────────────────────┼──────────────────────┐
+        │                      │                      │
+┌───────▼────────┐    ┌────────▼─────────┐   ┌──────▼──────┐
+│  PublicRoute   │    │  ProtectedRoute  │   │   Layout    │
+│    /login      │    │   /dashboard     │   │  (Sidebar)  │
+└────────────────┘    └──────────────────┘   └──────┬──────┘
+                                                    │
+                               ┌────────────────────┼────────────────────┐
+                               │                    │                    │
+                        ┌──────▼──────┐    ┌───────▼────────┐   ┌──────▼───────┐
+                        │  Dashboard  │    │   Analytics    │   │   Channels   │
+                        └─────────────┘    └────────────────┘   └──────────────┘
+```
+
+## Key Design Patterns
+
+### 1. Provider Pattern (React Context)
+
+Used for global state management without prop drilling:
+
+**Auth Context** (`hooks/useAuth.tsx`)
+```typescript
+// Provides: isAuthenticated, user, token, login(), logout()
+// Used by: ProtectedRoute, PublicRoute, Login page, Sidebar
+```
+
+**Theme Context** (`hooks/useTheme.tsx`)
+```typescript
+// Provides: theme, resolvedTheme, accentColor, animations, glassEffects
+// Used by: All components for styling and behavior
+```
+
+### 2. Compound Component Pattern
+
+**DashboardLayout** combines multiple related components:
+- Sidebar navigation
+- Main content area (via Outlet)
+- Background effects (gradient orbs, grid pattern)
+
+### 3. Higher-Order Component Pattern
+
+**PageTransition** wraps page components:
+```typescript
+<PageTransition>
+  <Dashboard />
+</PageTransition>
+// Adds: Entry/exit animations, route-based keying
+```
+
+**ProtectedRoute/PublicRoute** guard routes:
+```typescript
+<ProtectedRoute>
+  <DashboardLayout />
+</ProtectedRoute>
+// Adds: Authentication checks, redirects
+```
+
+### 4. Render Props / Children Pattern
+
+Components accept children for flexible composition:
+- `TiltCard` - Wraps any content with 3D tilt effect
+- `MagneticButton` - Wraps button content with magnetic hover
+- `DashboardLayout` - Renders matched route via Outlet
+
+### 5. Custom Hooks Pattern
+
+**useAuth()** - Authentication state and methods
+**useTheme()** - Theme preferences and CSS variable application
+**useMobile()** - Mobile breakpoint detection
+
+## Component Hierarchy
+
+### Layout Components
+```
+DashboardLayout
+├── Sidebar
+│   ├── MagneticNavItem (for each nav item)
+│   ├── ThemeToggle
+│   └── UserProfile
+├── Background Effects
+│   ├── Grid Pattern
+│   └── Animated Gradient Orbs
+└── Main Content (Outlet)
+```
+
+### Page Components
+```
+Dashboard
+├── StatCard (x4)
+│   └── TiltCard
+│       └── AnimatedCounter
+├── Charts
+│   ├── AreaChart (verification trends)
+│   └── PieChart (status breakdown)
+└── ActivityFeed
+
+Analytics
+├── StatCard (x3)
+├── Charts
+│   ├── AreaChart (engagement)
+│   └── PieChart (command usage)
+└── SystemLogsTable
+
+Channels
+├── OverviewCards (x3)
+├── FilterBar
+└── AssetGrid
+    └── AssetCard (xN)
+        └── TiltCard
+
+Settings
+├── ThemeSelector
+│   └── ThemeOption (x3)
+├── AccentColorPicker
+│   └── AccentColorOption (x8)
+└── ToggleSettings
+```
+
+## State Management Strategy
+
+### Global State (React Context)
+| State | Location | Persistence |
+|-------|----------|-------------|
+| Auth (user, token) | AuthContext | Memory only (mock) |
+| Theme preferences | ThemeContext | localStorage |
+| Accent color | ThemeContext | localStorage |
+| Animation settings | ThemeContext | localStorage |
+
+### Local State (useState)
+- Form inputs (controlled components)
+- UI state (hover, expanded, selected)
+- Animation states (position, transform)
+- Canvas particles (refs for performance)
+
+### Data Flow
+
+```
+User Action
+    │
+    ▼
+┌─────────────────┐
+│  Event Handler  │
+└────────┬────────┘
+         │
+    ┌────┴────┐
+    ▼         ▼
+┌────────┐ ┌──────────┐
+│  API   │ │  Local   │
+│  Call  │ │  State   │
+└───┬────┘ └────┬─────┘
+    │           │
+    ▼           ▼
+┌─────────────────────┐
+│   Context Update    │
+└──────────┬──────────┘
+           │
+           ▼
+┌─────────────────────┐
+│   Re-render Tree    │
+└─────────────────────┘
+```
+
+## Animation Architecture
+
+### Animation Layers
+
+1. **Page Level** (PageTransition)
+   - Route transitions with AnimatePresence
+   - Spring physics for natural motion
+
+2. **Component Level** (Framer Motion)
+   - TiltCard: 3D transforms on mouse move
+   - MagneticButton: Position tracking with spring
+   - Stat cards: Entry animations with stagger
+
+3. **Element Level** (CSS + Framer Motion)
+   - Hover states with scale/rotate
+   - Glow effects with opacity transitions
+   - Gradient animations
+
+4. **Background Level** (Canvas API)
+   - ParticleBackground: 60fps particle system
+   - Mouse interaction with attraction force
+   - Connection lines between nearby particles
+
+### Animation Performance
+
+- **GPU Acceleration**: `will-change-transform`, `transform3d`
+- **Passive Listeners**: Scroll and mouse events marked passive
+- **RequestAnimationFrame**: Canvas animations use rAF
+- **Reduced Motion**: Respects `prefers-reduced-motion`
+
+## Theming System
+
+### CSS Custom Properties (Variables)
+
+```css
+/* Core theme variables */
+--background: 0 0% 2%;           /* Page background */
+--foreground: 0 0% 98%;          /* Primary text */
+--primary: 270 91% 65%;          /* Accent color (HSL) */
+--nezuko-bg: #050505;            /* Custom dark bg */
+--nezuko-surface: #0a0a0f;       /* Card backgrounds */
+--text-primary: #ffffff;         /* Headings */
+--text-muted: #6b6b7b;           /* Secondary text */
+```
+
+### Theme Application Flow
+
+```
+ThemeProvider
+    │
+    ├── Load from localStorage (on mount)
+    │
+    ├── Apply to document.documentElement
+    │   ├── Set data-theme attribute
+    │   └── Update CSS custom properties
+    │
+    └── Notify subscribers (re-render)
+```
+
+### Dynamic Theming
+- Accent colors update CSS variables in real-time
+- Theme changes apply instantly without page reload
+- Glass effects toggle backdrop-filter
+
+## Routing Structure
+
+```typescript
+// Route Configuration
+/
+├── /login              (PublicRoute)
+│
+├── /dashboard          (ProtectedRoute)
+├── /analytics          (ProtectedRoute)
+├── /channels           (ProtectedRoute)
+├── /settings           (ProtectedRoute)
+│
+└── *                   (404 NotFound)
+```
+
+### Route Guards
+- **PublicRoute**: Redirects to /dashboard if authenticated
+- **ProtectedRoute**: Redirects to /login if not authenticated
+
+## Data Patterns
+
+### Mock API Architecture
+All data currently comes from `data/mockData.ts`:
+
+```typescript
+// Mock API structure
+export const mockApi = {
+  delay: (ms) => Promise,           // Simulate network latency
+  getDashboardStats: () => Promise, // Fetch stats
+  getAnalytics: () => Promise,      // Fetch analytics
+  getChannels: () => Promise,       // Fetch channel list
+}
+```
+
+### Type Safety
+All data structures defined in `types/index.ts`:
+- User types with role enums
+- Dashboard stats interfaces
+- Chart data point types
+- Activity log structures
+- Telegram asset types
+
+## File Organization Patterns
+
+### Feature-Based Structure
+```
+src/
+├── components/
+│   ├── ui/           # Reusable UI primitives (shadcn)
+│   ├── layout/       # Layout-specific components
+│   └── *.tsx         # Shared animation components
+├── pages/            # Route-level components
+├── hooks/            # Custom React hooks
+├── data/             # Mock data and API
+├── types/            # TypeScript interfaces
+└── lib/              # Utility functions
+```
+
+### Naming Conventions
+- **Components**: PascalCase (e.g., `TiltCard.tsx`)
+- **Hooks**: camelCase with 'use' prefix (e.g., `useAuth.tsx`)
+- **Utilities**: camelCase (e.g., `utils.ts`)
+- **Types**: PascalCase interfaces (e.g., `User`, `DashboardStats`)
+
+## Critical Implementation Paths
+
+### Authentication Flow
+1. User submits login form
+2. `useAuth.login()` called with credentials
+3. Mock API delay simulates network
+4. Auth state updated (isAuthenticated: true)
+5. User redirected to /dashboard
+6. ProtectedRoute allows access
+
+### Theme Change Flow
+1. User selects theme in Settings
+2. `setTheme()` called in ThemeContext
+3. Preference saved to localStorage
+4. CSS variables updated on :root
+5. Components re-render with new theme
+
+### Page Navigation Flow
+1. User clicks nav item
+2. React Router handles navigation
+3. AnimatePresence triggers exit animation
+4. New page mounts with entry animation
+5. ParticleBackground continues running
