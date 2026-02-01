@@ -2,10 +2,20 @@ import { useNavigate } from 'react-router-dom';
 import { LayoutDashboard, Home, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/hooks/useTheme';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function NotFound() {
   const navigate = useNavigate();
   const { resolvedTheme, accentColor } = useTheme();
+  const { isAuthenticated } = useAuth();
+  
+  const handleHomeClick = () => {
+    if (isAuthenticated) {
+      navigate('/dashboard');
+    } else {
+      navigate('/login');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[var(--nezuko-bg)] bg-grid-pattern bg-[length:40px_40px] flex flex-col transition-colors duration-300">
@@ -117,7 +127,7 @@ export default function NotFound() {
             Return to Dashboard
           </Button>
           <Button
-            onClick={() => navigate('/')}
+            onClick={handleHomeClick}
             variant="outline"
             className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border-[var(--nezuko-border)] hover:border-[var(--nezuko-border-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-6 py-3 rounded-xl font-medium transition-all duration-300"
           >

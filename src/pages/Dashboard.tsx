@@ -317,7 +317,7 @@ export default function Dashboard() {
           value={stats.totalGroups}
           change={stats.totalGroupsChange}
           icon={Users}
-          gradientColor="#a855f7"
+          gradientColor={accentColor}
           index={0}
         />
         <StatCard
@@ -325,7 +325,7 @@ export default function Dashboard() {
           value={stats.activeChannels}
           change={stats.activeChannelsChange}
           icon={Tag}
-          gradientColor="#3b82f6"
+          gradientColor={accentColor}
           index={1}
         />
         <StatCard
@@ -334,7 +334,7 @@ export default function Dashboard() {
           suffix="k"
           change={stats.verificationsChange}
           icon={Verified}
-          gradientColor="#ec4899"
+          gradientColor={accentColor}
           index={2}
         />
         <StatCard
@@ -343,7 +343,7 @@ export default function Dashboard() {
           suffix="%"
           change={stats.successRateChange}
           icon={Zap}
-          gradientColor="#f97316"
+          gradientColor={accentColor}
           index={3}
         />
       </div>

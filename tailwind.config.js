@@ -11,10 +11,8 @@ module.exports = {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#a855f7",
+          DEFAULT: "hsl(var(--primary) / <alpha-value>)",
           foreground: "#ffffff",
-          dark: "#7c3aed",
-          light: "#c084fc",
         },
         secondary: {
           DEFAULT: "#6366f1",
@@ -82,9 +80,9 @@ module.exports = {
       },
       boxShadow: {
         xs: "0 1px 2px 0 rgb(0 0 0 / 0.05)",
-        neon: "0 0 10px rgba(168, 85, 247, 0.5), 0 0 20px rgba(99, 102, 241, 0.3)",
-        glow: "0 0 15px rgba(168, 85, 247, 0.3)",
-        "glow-sm": "0 0 10px rgba(127, 19, 236, 0.3)",
+        neon: "0 0 10px hsl(var(--primary) / 0.5), 0 0 20px hsl(var(--primary) / 0.3)",
+        glow: "0 0 15px hsl(var(--primary) / 0.3)",
+        "glow-sm": "0 0 10px hsl(var(--primary) / 0.3)",
         "glow-green": "0 0 8px rgba(34, 197, 94, 0.4)",
         "glow-red": "0 0 8px rgba(239, 68, 68, 0.4)",
         "glow-blue": "0 0 8px rgba(59, 130, 246, 0.4)",
@@ -93,6 +91,7 @@ module.exports = {
         "grid-pattern": "linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
         "grid-light": "linear-gradient(to right, #e5e7eb 1px, transparent 1px), linear-gradient(to bottom, #e5e7eb 1px, transparent 1px)",
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
+        "primary-gradient": "var(--accent-gradient)",
       },
       keyframes: {
         "accordion-down": {
@@ -108,8 +107,8 @@ module.exports = {
           "20%,50%": { opacity: "0" },
         },
         "pulse-glow": {
-          "0%, 100%": { boxShadow: "0 0 15px rgba(168, 85, 247, 0.3)" },
-          "50%": { boxShadow: "0 0 25px rgba(168, 85, 247, 0.6)" },
+          "0%, 100%": { boxShadow: "0 0 15px hsl(var(--primary) / 0.3)" },
+          "50%": { boxShadow: "0 0 25px hsl(var(--primary) / 0.6)" },
         },
         "float": {
           "0%, 100%": { transform: "translateY(0)" },

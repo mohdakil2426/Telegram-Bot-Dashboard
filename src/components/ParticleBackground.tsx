@@ -6,6 +6,8 @@ interface Particle {
   y: number;
   vx: number;
   vy: number;
+  baseVx: number;
+  baseVy: number;
   radius: number;
   opacity: number;
   color: string;
@@ -20,22 +22,28 @@ export default function ParticleBackground() {
 
   const initParticles = useCallback((width: number, height: number): Particle[] => {
     // Base particle count: adjust by density (0-100)
-    // At 50, we get the original count. At 100, double. At 0, none.
     const baseDensityFactor = 15000;
     const adjustedDensityFactor = baseDensityFactor / (particleDensity / 50);
     const particleCount = Math.min(Math.floor((width * height) / adjustedDensityFactor), Math.floor(80 * (particleDensity / 50)));
     const particles: Particle[] = [];
     
+    // Generate monochromatic palette based on accent color
     const colors = resolvedTheme === 'dark' 
-      ? [accentColor, '#3b82f6', '#22d3ee', '#a855f7', '#ec4899']
-      : [accentColor, '#7c3aed', '#2563eb', '#0891b2', '#db2777'];
+      ? [accentColor, '#ffffff', `${accentColor}80`, `${accentColor}40`]
+      : [accentColor, '#000000', `${accentColor}80`, `${accentColor}40`];
     
     for (let i = 0; i < particleCount; i++) {
+        // Random drift velocity
+        const baseVx = (Math.random() - 0.5) * 0.5;
+        const baseVy = (Math.random() - 0.5) * 0.5;
+        
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.5,
-        vy: (Math.random() - 0.5) * 0.5,
+        vx: baseVx,
+        vy: baseVy,
+        baseVx,
+        baseVy,
         radius: Math.random() * 2 + 1,
         opacity: Math.random() * 0.5 + 0.2,
         color: colors[Math.floor(Math.random() * colors.length)],
@@ -76,8 +84,9 @@ export default function ParticleBackground() {
       
       // Update and draw particles
       particles.forEach((particle, i) => {
-        // Mouse attraction (subtle) - only when animations enabled
+        // Only animate motion if animations are enabled
         if (animations) {
+          // Mouse attraction
           const dx = mouse.x - particle.x;
           const dy = mouse.y - particle.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
@@ -88,11 +97,13 @@ export default function ParticleBackground() {
             particle.vy += (dy / dist) * force;
           }
           
-          // Apply velocity with damping
+          // Relax velocity back to natural drift
+          particle.vx += (particle.baseVx - particle.vx) * 0.05;
+          particle.vy += (particle.baseVy - particle.vy) * 0.05;
+          
+          // Apply velocity
           particle.x += particle.vx;
           particle.y += particle.vy;
-          particle.vx *= 0.99;
-          particle.vy *= 0.99;
           
           // Wrap around edges
           if (particle.x < 0) particle.x = canvas.width;

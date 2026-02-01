@@ -259,9 +259,9 @@ export default function Analytics() {
       setEngagement(engagementData);
       setCommandUsage([
         { category: 'Music', percentage: 40, color: accentColor },
-        { category: 'Mod', percentage: 30, color: '#22d3ee' },
-        { category: 'Fun', percentage: 20, color: '#f97316' },
-        { category: 'Eco', percentage: 10, color: '#64748b' },
+        { category: 'Mod', percentage: 30, color: `${accentColor}cc` },
+        { category: 'Fun', percentage: 20, color: `${accentColor}99` },
+        { category: 'Eco', percentage: 10, color: `${accentColor}66` },
       ]);
       setIsLoading(false);
     };
@@ -365,7 +365,7 @@ export default function Analytics() {
           change={metrics.activeUsersChange}
           changeLabel="vs last period"
           icon={Users}
-          gradientColor="#a855f7"
+          gradientColor={accentColor}
           index={0}
         />
         <StatCard
@@ -374,7 +374,7 @@ export default function Analytics() {
           change={metrics.commandsChange}
           changeLabel="vs last period"
           icon={Terminal}
-          gradientColor="#3b82f6"
+          gradientColor={accentColor}
           index={1}
         />
         <StatCard
@@ -383,7 +383,7 @@ export default function Analytics() {
           change={metrics.errorRateChange}
           changeLabel="Improvement"
           icon={AlertTriangle}
-          gradientColor="#10b981"
+          gradientColor={accentColor}
           index={2}
           suffix="%"
         />
@@ -410,8 +410,8 @@ export default function Analytics() {
             </div>
             <div className="flex items-center gap-1.5">
               <motion.span 
-                className="w-2.5 h-2.5 rounded-full bg-cyan-400"
-                style={{ boxShadow: '0 0 8px rgba(34, 211, 238, 0.6)' }}
+                className="w-2.5 h-2.5 rounded-full bg-white/50"
+                style={{ boxShadow: '0 0 8px rgba(255, 255, 255, 0.4)' }}
                 animate={{ scale: [1, 1.2, 1] }}
                 transition={{ duration: 2, repeat: Infinity, delay: 0.5 }}
               />
@@ -427,8 +427,8 @@ export default function Analytics() {
                     <stop offset="100%" stopColor={accentColor} stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="cyanGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#22d3ee" stopOpacity={resolvedTheme === 'dark' ? 0.4 : 0.25} />
-                    <stop offset="100%" stopColor="#22d3ee" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity={resolvedTheme === 'dark' ? 0.3 : 0.2} />
+                    <stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <Tooltip content={<CustomTooltip />} />
@@ -444,7 +444,8 @@ export default function Analytics() {
                   type="monotone"
                   dataKey="users"
                   name="Users"
-                  stroke="#22d3ee"
+                  stroke="#ffffff"
+                  strokeOpacity={0.6}
                   strokeWidth={2}
                   fill="url(#cyanGrad)"
                 />

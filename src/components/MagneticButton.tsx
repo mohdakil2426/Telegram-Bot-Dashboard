@@ -53,7 +53,7 @@ export default function MagneticButton({
   }, []);
 
   const variants = {
-    primary: 'bg-primary text-white hover:opacity-90 border-transparent',
+    primary: 'bg-primary-gradient text-white hover:opacity-90 border-transparent',
     secondary: 'bg-[var(--nezuko-surface-hover)] text-[var(--text-primary)] border-[var(--nezuko-border)] hover:border-[var(--nezuko-border-hover)]',
     ghost: 'bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5 border-transparent',
     outline: 'bg-transparent text-[var(--text-primary)] border-[var(--nezuko-border)] hover:border-primary hover:bg-primary/5',

@@ -44,7 +44,7 @@
 
 #### Settings Page
 - [x] Theme selector (Dark/Light/System)
-- [x] Accent color picker (8 colors)
+- [x] Accent color picker (11 colors: 8 presets + Galaxy/Volcano/Abyss)
 - [x] Animation toggle
 - [x] Glass effects toggle
 - [x] Reduced motion toggle
@@ -73,7 +73,7 @@
 #### Custom Animation Components
 - [x] TiltCard - 3D perspective tilt on hover
 - [x] MagneticButton - Button follows cursor (fixed: icon/text inline)
-- [x] ParticleBackground - Canvas particle system
+- [x] ParticleBackground - Canvas particle system with autonomous motion and mouse attraction
 - [x] PageTransition - Route transition animations
 - [x] FadeIn, StaggerContainer, StaggerItem
 
@@ -120,7 +120,7 @@
 - [x] Selection: Text highlight uses accent
 - [x] Login page: All purple colors replaced with primary
 - [x] NotFound page: 404 text shadow uses accent
-- [x] Overview cards: Intentionally EXCLUDED from accent color
+- [x] Overview cards: Now use accent color (Aggressive consistency)
 
 ### ✅ Theming System (Complete)
 - [x] Dark mode (default)
@@ -272,10 +272,15 @@
    - Channels page said "Groups & Channels" instead of "Channels & Groups"
    - Now matches sidebar navigation
 
-4. **Mobile Sidebar Issues** - FIXED
+5. **Mobile Sidebar Issues** - FIXED
    - Sidebar was always visible on mobile
    - Labels were hidden on mobile
    - Now properly hides/shows with hamburger toggle
+
+6. **404 Page Redirects** - FIXED
+   - Buttons redirected to login even when logged in
+   - Added `localStorage` persistence to auth state
+   - "Go Home" button now intelligently routes based on auth status
 
 ### 📝 Technical Debt
 

@@ -377,7 +377,7 @@ function ConnectNewAssetCard() {
       whileTap={{ scale: 0.98 }}
     >
       <motion.div 
-        className="w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-[var(--nezuko-surface-hover)] group-hover:bg-primary transition-all duration-500"
+        className="w-16 h-16 rounded-full flex items-center justify-center mb-4 bg-[var(--nezuko-surface-hover)] group-hover:bg-primary-gradient group-hover:text-white transition-all duration-500"
         whileHover={{ scale: 1.1, rotate: 90 }}
         transition={{ duration: 0.3 }}
       >
@@ -397,6 +397,7 @@ export default function Channels() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
+  const { accentColor } = useTheme();
 
   const loadAssets = async () => {
     setIsLoading(true);
@@ -502,7 +503,7 @@ export default function Channels() {
           change="+12.5%"
           changeType="positive"
           icon={Users}
-          gradientColor="#a855f7"
+          gradientColor={accentColor}
           index={0}
         />
         <OverviewCard
@@ -511,7 +512,7 @@ export default function Channels() {
           change="+2 new"
           changeType="positive"
           icon={Radio}
-          gradientColor="#3b82f6"
+          gradientColor={accentColor}
           index={1}
         />
         <OverviewCard
@@ -519,7 +520,7 @@ export default function Channels() {
           value={99.9}
           suffix="%"
           icon={CheckCircle}
-          gradientColor="#22c55e"
+          gradientColor={accentColor}
           index={2}
         />
       </div>

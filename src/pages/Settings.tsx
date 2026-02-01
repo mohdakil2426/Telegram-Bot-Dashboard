@@ -2,7 +2,7 @@ import { Moon, Sun, Monitor, Palette, Sparkles, Check, Eye, EyeOff, Zap } from '
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/hooks/useTheme';
+import { useTheme, ACCENT_THEMES, type AccentId } from '@/hooks/useTheme';
 import { toast } from 'sonner';
 import TiltCard from '@/components/TiltCard';
 import { FadeIn } from '@/components/PageTransition';
@@ -85,36 +85,40 @@ function ThemeOption({ label, description, icon: Icon, isSelected, onClick, prev
 
 // Accent Color Option
 interface AccentColorProps {
+  id: string;
   color: string;
+  gradient: string;
   name: string;
   isSelected: boolean;
   onClick: () => void;
   index: number;
 }
 
-function AccentColorOption({ color, name, isSelected, onClick, index }: AccentColorProps) {
+function AccentColorOption({ color, gradient, name, isSelected, onClick, index }: AccentColorProps) {
   return (
     <motion.button
       onClick={onClick}
-      className="flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 group"
-      whileHover={{ scale: 1.05, y: -2 }}
+      className={cn(
+        "flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all duration-300 group hover:bg-[var(--nezuko-surface-hover)] border border-transparent",
+        isSelected && "bg-[var(--nezuko-surface)] border-[var(--nezuko-border)]"
+      )}
+      whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1 }}
-      transition={{ delay: index * 0.05, type: 'spring', stiffness: 400, damping: 15 }}
+      transition={{ delay: index * 0.03, type: 'spring', stiffness: 400, damping: 15 }}
     >
       <motion.div 
         className={cn(
-          "w-12 h-12 rounded-full transition-all duration-300 flex items-center justify-center border-2",
-          isSelected ? "scale-110" : "group-hover:scale-105"
+          "w-10 h-10 rounded-full transition-all duration-300 flex items-center justify-center border",
+          isSelected ? "scale-105 border-[var(--text-primary)]" : "border-transparent group-hover:scale-105"
         )}
         style={{ 
-          backgroundColor: color, 
-          borderColor: isSelected ? 'var(--text-primary)' : 'transparent',
-          boxShadow: isSelected ? `0 0 25px ${color}` : 'none'
+          background: gradient, 
+          boxShadow: isSelected ? `0 0 15px ${color}` : 'none'
         }}
         animate={isSelected ? {
-          boxShadow: [`0 0 20px ${color}`, `0 0 30px ${color}`, `0 0 20px ${color}`]
+          boxShadow: [`0 0 10px ${color}`, `0 0 20px ${color}`, `0 0 10px ${color}`]
         } : {}}
         transition={{ duration: 2, repeat: Infinity }}
       >
@@ -126,12 +130,12 @@ function AccentColorOption({ color, name, isSelected, onClick, index }: AccentCo
               exit={{ scale: 0 }}
               transition={{ type: 'spring', stiffness: 500, damping: 15 }}
             >
-              <Check className="w-5 h-5 text-white" />
+              <Check className="w-4 h-4 text-white" />
             </motion.div>
           )}
         </AnimatePresence>
       </motion.div>
-      <span className={cn("text-xs font-medium transition-colors", isSelected ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]")}>
+      <span className={cn("text-[10px] font-medium transition-colors text-center w-full truncate px-1", isSelected ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]")}>
         {name}
       </span>
     </motion.button>
@@ -218,7 +222,8 @@ export default function Settings() {
     theme, 
     setTheme, 
     resolvedTheme, 
-    accentColor, 
+    accentColor,
+    accentId,
     setAccentColor,
     animations,
     setAnimations,
@@ -232,22 +237,14 @@ export default function Settings() {
     setParticleDensity
   } = useTheme();
 
-  const accentColors = [
-    { color: '#a855f7', name: 'Purple' },
-    { color: '#3b82f6', name: 'Blue' },
-    { color: '#22c55e', name: 'Green' },
-    { color: '#f59e0b', name: 'Amber' },
-    { color: '#ef4444', name: 'Red' },
-    { color: '#ec4899', name: 'Pink' },
-    { color: '#06b6d4', name: 'Cyan' },
-    { color: '#f97316', name: 'Orange' },
-  ];
-
   const handleSave = () => {
     toast.success('Appearance settings saved', {
       description: 'Your preferences have been updated.',
     });
   };
+
+  // Get current accent details for preview
+  const currentAccent = ACCENT_THEMES[accentId];
 
   return (
     <div className="space-y-8">
@@ -313,25 +310,27 @@ export default function Settings() {
 
       {/* Accent Color */}
       <SettingSection
-        title="Accent Color"
-        description="Pick a color that matches your style."
+        title="Accent Theme"
+        description="Select a gradient theme for your dashboard."
         icon={Palette}
         delay={0.2}
       >
-        <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-          {accentColors.map(({ color, name }, idx) => (
+        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+          {Object.values(ACCENT_THEMES).map(({ id, name, gradient, hex }, idx) => (
             <AccentColorOption
-              key={color}
-              color={color}
+              key={id}
+              id={id}
+              color={hex}
+              gradient={gradient}
               name={name}
-              isSelected={accentColor === color}
-              onClick={() => setAccentColor(color as typeof accentColor)}
+              isSelected={accentId === id}
+              onClick={() => setAccentColor(id as AccentId)}
               index={idx}
             />
           ))}
         </div>
       </SettingSection>
-
+      
       {/* Effects & Animations */}
       <SettingSection
         title="Effects & Animations"
@@ -517,14 +516,16 @@ export default function Settings() {
       <TiltCard className="p-8 text-center" index={1} glowColor={`${accentColor}15`}>
         <FadeIn delay={0.4}>
           <motion.div 
-            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4"
-            style={{ background: `${accentColor}20` }}
+            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4 bg-primary-gradient"
+            style={{ 
+              boxShadow: `0 10px 30px ${accentColor}40`
+            }}
             animate={{ 
               boxShadow: [`0 0 20px ${accentColor}30`, `0 0 40px ${accentColor}50`, `0 0 20px ${accentColor}30`]
             }}
             transition={{ duration: 2, repeat: Infinity }}
           >
-            <Sparkles className="w-8 h-8" style={{ color: accentColor }} />
+            <Sparkles className="w-8 h-8 text-white" />
           </motion.div>
           <h3 className="text-xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
             Preview Your Changes
@@ -554,11 +555,10 @@ export default function Settings() {
               whileHover={{ scale: 1.05 }}
             >
               <div 
-                className="w-3 h-3 rounded-full" 
-                style={{ backgroundColor: accentColor }} 
+                className="w-3 h-3 rounded-full bg-primary-gradient" 
               />
               <span className="text-xs text-[var(--text-muted)]">
-                Accent: {accentColors.find(c => c.color === accentColor)?.name || 'Purple'}
+                Accent: {currentAccent?.name || 'Cyberpunk'}
               </span>
             </motion.div>
           </div>

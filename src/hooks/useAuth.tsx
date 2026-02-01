@@ -11,10 +11,21 @@ interface AuthContextType extends AuthState {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({
-    isAuthenticated: false,
-    user: null,
-    token: null,
+  // Initialize state from localStorage
+  const [state, setState] = useState<AuthState>(() => {
+    const savedAuth = localStorage.getItem('nezuko-auth');
+    if (savedAuth) {
+      try {
+        return JSON.parse(savedAuth);
+      } catch (e) {
+        console.error('Failed to parse auth state', e);
+      }
+    }
+    return {
+      isAuthenticated: false,
+      user: null,
+      token: null,
+    };
   });
   const [isLoading, setIsLoading] = useState(false);
 
@@ -24,11 +35,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // For demo purposes, accept any email/password combination
       await mockApi.delay(800);
       
-      setState({
+      const newState = {
         isAuthenticated: true,
         user: currentUser,
         token: 'mock-jwt-token-' + Date.now(),
-      });
+      };
+      
+      setState(newState);
+      localStorage.setItem('nezuko-auth', JSON.stringify(newState));
+      
       return { success: true };
     } catch {
       return { success: false, error: 'Login failed' };
@@ -38,11 +53,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(() => {
-    setState({
+    const newState = {
       isAuthenticated: false,
       user: null,
       token: null,
-    });
+    };
+    setState(newState);
+    localStorage.removeItem('nezuko-auth');
   }, []);
 
   return (

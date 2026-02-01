@@ -1,15 +1,25 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 
 type Theme = 'dark' | 'light' | 'system';
-type AccentColor = '#a855f7' | '#3b82f6' | '#22c55e' | '#f59e0b' | '#ef4444' | '#ec4899' | '#06b6d4' | '#f97316';
+export type AccentId = 'cyberpunk' | 'matrix' | 'synthwave' | 'system-error' | 'admin' | 'docker' | 'toxic' | 'night-city' | 'galaxy' | 'volcano' | 'abyss';
+
+interface AccentConfig {
+  id: AccentId;
+  name: string;
+  hsl: string;      // Primary color in HSL (for text/borders)
+  hex: string;      // Primary color in Hex (for charts)
+  gradient: string; // The gradient background
+}
 
 interface ThemeContextType {
   theme: Theme;
   resolvedTheme: 'dark' | 'light';
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
-  accentColor: AccentColor;
-  setAccentColor: (color: AccentColor) => void;
+  accentColor: string; // Kept as string (hex) for backward compatibility
+  accentId: AccentId;
+  setAccentColor: (id: AccentId) => void;
+  accentGradient: string;
   animations: boolean;
   setAnimations: (enabled: boolean) => void;
   glassEffects: boolean;
@@ -22,15 +32,84 @@ interface ThemeContextType {
   setParticleDensity: (density: number) => void;
 }
 
-const ACCENT_COLORS: Record<AccentColor, { hsl: string; hex: string }> = {
-  '#a855f7': { hsl: '270 91% 65%', hex: '#a855f7' },
-  '#3b82f6': { hsl: '217 91% 60%', hex: '#3b82f6' },
-  '#22c55e': { hsl: '142 71% 45%', hex: '#22c55e' },
-  '#f59e0b': { hsl: '38 92% 50%', hex: '#f59e0b' },
-  '#ef4444': { hsl: '0 84% 60%', hex: '#ef4444' },
-  '#ec4899': { hsl: '330 81% 60%', hex: '#ec4899' },
-  '#06b6d4': { hsl: '187 94% 43%', hex: '#06b6d4' },
-  '#f97316': { hsl: '24 95% 53%', hex: '#f97316' },
+export const ACCENT_THEMES: Record<AccentId, AccentConfig> = {
+  'cyberpunk': { 
+    id: 'cyberpunk',
+    name: 'Cyberpunk', 
+    hsl: '300 76% 60%', // Neon Pink #d946ef
+    hex: '#d946ef',
+    gradient: 'linear-gradient(135deg, #d946ef 0%, #06b6d4 100%)' 
+  },
+  'matrix': { 
+    id: 'matrix',
+    name: 'Matrix', 
+    hsl: '142 69% 58%', // Neon Lime/Green mix #22c55e (approx) -> using #4ade80 (green-400) for better visibility
+    hex: '#4ade80',
+    gradient: 'linear-gradient(135deg, #059669 0%, #a3e635 100%)' 
+  },
+  'synthwave': { 
+    id: 'synthwave',
+    name: 'Synthwave', 
+    hsl: '270 95% 60%', // Purple #9333ea
+    hex: '#9333ea',
+    gradient: 'linear-gradient(135deg, #7c3aed 0%, #f97316 100%)' 
+  },
+  'system-error': { 
+    id: 'system-error',
+    name: 'System Error', 
+    hsl: '0 84% 60%', // Red #ef4444
+    hex: '#ef4444',
+    gradient: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)' 
+  },
+  'admin': { 
+    id: 'admin',
+    name: 'Admin Access', 
+    hsl: '45 93% 47%', // Amber #eab308
+    hex: '#eab308',
+    gradient: 'linear-gradient(135deg, #eab308 0%, #f59e0b 100%)' 
+  },
+  'docker': { 
+    id: 'docker',
+    name: 'Docker Blue', 
+    hsl: '190 90% 50%', // Cyan #06b6d4
+    hex: '#06b6d4',
+    gradient: 'linear-gradient(135deg, #1d4ed8 0%, #22d3ee 100%)' 
+  },
+  'toxic': { 
+    id: 'toxic',
+    name: 'Toxic', 
+    hsl: '84 81% 44%', // Lime #84cc16
+    hex: '#84cc16',
+    gradient: 'linear-gradient(135deg, #84cc16 0%, #facc15 100%)' 
+  },
+  'night-city': { 
+    id: 'night-city',
+    name: 'Night City', 
+    hsl: '260 60% 65%', // Violet #8b5cf6
+    hex: '#8b5cf6',
+    gradient: 'linear-gradient(135deg, #8b5cf6 0%, #4338ca 100%)' 
+  },
+  'galaxy': { 
+    id: 'galaxy',
+    name: 'Galaxy', 
+    hsl: '270 91% 65%', // Purple #a855f7
+    hex: '#a855f7',
+    gradient: 'linear-gradient(135deg, #6366f1 0%, #a855f7 40%, #ec4899 70%, #f43f5e 100%)' 
+  },
+  'volcano': { 
+    id: 'volcano',
+    name: 'Volcano', 
+    hsl: '24 94% 50%', // Orange #f97316
+    hex: '#f97316',
+    gradient: 'linear-gradient(135deg, #ca8a04 0%, #ea580c 40%, #dc2626 70%, #991b1b 100%)' 
+  },
+  'abyss': { 
+    id: 'abyss',
+    name: 'Abyss', 
+    hsl: '199 89% 48%', // Sky #0ea5e9
+    hex: '#0ea5e9',
+    gradient: 'linear-gradient(135deg, #15803d 0%, #0d9488 33%, #0284c7 66%, #4f46e5 100%)' 
+  },
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -38,7 +117,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('dark');
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
-  const [accentColor, setAccentColorState] = useState<AccentColor>('#a855f7');
+  const [accentId, setAccentIdState] = useState<AccentId>('cyberpunk');
   const [animations, setAnimationsState] = useState(true);
   const [glassEffects, setGlassEffectsState] = useState(true);
   const [reducedMotion, setReducedMotionState] = useState(false);
@@ -49,7 +128,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // Load preferences from localStorage on mount
   useEffect(() => {
     const savedTheme = localStorage.getItem('nezuko-theme') as Theme;
-    const savedAccent = localStorage.getItem('nezuko-accent') as AccentColor;
+    const savedAccentId = localStorage.getItem('nezuko-accent-id') as AccentId;
     const savedAnimations = localStorage.getItem('nezuko-animations');
     const savedGlass = localStorage.getItem('nezuko-glass');
     const savedReducedMotion = localStorage.getItem('nezuko-reduced-motion');
@@ -59,9 +138,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (savedTheme && ['dark', 'light', 'system'].includes(savedTheme)) {
       setThemeState(savedTheme);
     }
-    if (savedAccent && ACCENT_COLORS[savedAccent]) {
-      setAccentColorState(savedAccent);
+    // Backward compatibility or direct ID load
+    if (savedAccentId && ACCENT_THEMES[savedAccentId]) {
+      setAccentIdState(savedAccentId);
     }
+    
     if (savedAnimations !== null) setAnimationsState(savedAnimations === 'true');
     if (savedGlass !== null) setGlassEffectsState(savedGlass === 'true');
     if (savedReducedMotion !== null) setReducedMotionState(savedReducedMotion === 'true');
@@ -105,7 +186,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (!isInitialized) return;
     
     const root = document.documentElement;
-    const colorData = ACCENT_COLORS[accentColor];
+    const colorData = ACCENT_THEMES[accentId] || ACCENT_THEMES['cyberpunk'];
     
     if (colorData) {
       // Set all CSS variables that use primary color
@@ -114,12 +195,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       root.style.setProperty('--sidebar-primary', colorData.hsl);
       root.style.setProperty('--sidebar-ring', colorData.hsl);
       
+      // Set gradient variable
+      root.style.setProperty('--accent-gradient', colorData.gradient);
+      
       // Also set a custom property for direct hex access
       root.style.setProperty('--accent-hex', colorData.hex);
     }
     
-    localStorage.setItem('nezuko-accent', accentColor);
-  }, [accentColor, isInitialized]);
+    localStorage.setItem('nezuko-accent-id', accentId);
+  }, [accentId, isInitialized]);
 
   // Apply animation preferences immediately
   useEffect(() => {
@@ -161,8 +245,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setThemeState(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
-  const setAccentColor = (color: AccentColor) => {
-    setAccentColorState(color);
+  const setAccentColor = (id: AccentId) => {
+    setAccentIdState(id);
   };
 
   const setAnimations = (enabled: boolean) => {
@@ -193,8 +277,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       resolvedTheme,
       setTheme,
       toggleTheme,
-      accentColor,
+      accentColor: ACCENT_THEMES[accentId]?.hex || '#d946ef',
+      accentId,
       setAccentColor,
+      accentGradient: ACCENT_THEMES[accentId]?.gradient || '',
       animations,
       setAnimations,
       glassEffects,
