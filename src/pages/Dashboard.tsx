@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Search, Bell, Plus, TrendingUp, Users, Tag, Verified, Zap, Activity } from 'lucide-react';
+import { Search, Bell, Plus, Users, Tag, Verified, Zap, Activity } from 'lucide-react';
 import { mockApi } from '@/data/mockData';
 import type { DashboardStats, ChartDataPoint, ActivityLog } from '@/types';
 import { useTheme } from '@/hooks/useTheme';
-import TiltCard from '@/components/TiltCard';
 import MagneticButton from '@/components/MagneticButton';
-import { FadeIn, Floating } from '@/components/PageTransition';
+import { Floating } from '@/components/PageTransition';
 import { motion } from 'framer-motion';
 import {
   AreaChart,
@@ -17,128 +16,13 @@ import {
   Tooltip,
 } from 'recharts';
 
-// Animated Counter
-function AnimatedCounter({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
-  const [displayValue, setDisplayValue] = useState(0);
-  
-  useEffect(() => {
-    const duration = 1500;
-    const steps = 60;
-    const increment = value / steps;
-    let current = 0;
-    
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= value) {
-        setDisplayValue(value);
-        clearInterval(timer);
-      } else {
-        setDisplayValue(Math.floor(current));
-      }
-    }, duration / steps);
-    
-    return () => clearInterval(timer);
-  }, [value]);
-
-  return (
-    <span className="tabular-nums">
-      {prefix}{displayValue.toLocaleString()}{suffix}
-    </span>
-  );
-}
-
-// Stat Card Component
-interface StatCardProps {
-  title: string;
-  value: number;
-  prefix?: string;
-  suffix?: string;
-  change: number;
-  icon: React.ElementType;
-  gradientColor: string;
-  index: number;
-}
-
-function StatCard({ title, value, prefix = '', suffix = '', change, icon: Icon, gradientColor, index }: StatCardProps) {
-  return (
-    <TiltCard index={index} className="group" glowColor={`${gradientColor}20`}>
-      <div className="p-6 relative z-10">
-        {/* Shimmer Effect */}
-        <div className="absolute inset-0 shimmer pointer-events-none" />
-        
-        {/* Top Glow */}
-        <motion.div 
-          className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl opacity-0 group-hover:opacity-50 transition-opacity duration-700"
-          style={{ background: gradientColor }}
-        />
-        
-        <div className="flex justify-between items-start mb-4 relative">
-          <div>
-            <p className="text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">{title}</p>
-          </div>
-          <motion.div 
-            className="w-12 h-12 rounded-xl flex items-center justify-center"
-            style={{ 
-              background: `linear-gradient(135deg, ${gradientColor}30, ${gradientColor}10)`,
-              border: `1px solid ${gradientColor}40`,
-              boxShadow: `0 8px 32px ${gradientColor}30`
-            }}
-            whileHover={{ scale: 1.1, rotate: 6 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-          >
-            <Icon className="w-5 h-5" style={{ color: gradientColor }} />
-          </motion.div>
-        </div>
-        
-        <motion.h2 
-          className="text-4xl font-extrabold mb-3 origin-left"
-          style={{ color: 'var(--text-primary)' }}
-          whileHover={{ scale: 1.05 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-        >
-          <AnimatedCounter value={value} prefix={prefix} suffix={suffix} />
-        </motion.h2>
-        
-        <div className="flex items-center gap-3">
-          <motion.span 
-            className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border"
-            style={{ 
-              background: `${gradientColor}15`,
-              borderColor: `${gradientColor}30`,
-              color: gradientColor
-            }}
-            whileHover={{ scale: 1.05 }}
-          >
-            <TrendingUp className="w-3 h-3 mr-1" />
-            +{change}%
-          </motion.span>
-          <span className="text-xs text-[var(--text-muted)]">vs last month</span>
-        </div>
-        
-        {/* Sparkline */}
-        <svg className="absolute bottom-4 right-4 w-24 h-10 opacity-30 group-hover:opacity-60 transition-opacity" viewBox="0 0 100 40" fill="none">
-          <path 
-            d="M0 35 Q 15 30, 30 25 T 60 20 T 100 5" 
-            stroke={gradientColor} 
-            strokeWidth="2.5" 
-            strokeLinecap="round"
-            className="drop-shadow-lg"
-          />
-          <defs>
-            <linearGradient id={`grad-${index}`} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor={gradientColor} stopOpacity="0.3" />
-              <stop offset="100%" stopColor={gradientColor} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path 
-            d="M0 35 Q 15 30, 30 25 T 60 20 T 100 5 V 40 H 0 Z" 
-            fill={`url(#grad-${index})`}
-          />
-        </svg>
-      </div>
-    </TiltCard>
-  );
-}
+// New Components
+import AnimatedCounter from '@/components/AnimatedCounter';
+import PageLoader from '@/components/PageLoader';
+import StatCard from '@/components/StatCard';
+import DashboardCard from '@/components/DashboardCard';
+import PageHeader from '@/components/layout/PageHeader';
+import CustomTooltip from '@/components/charts/CustomTooltip';
 
 // Activity Item with Animation
 interface ActivityItemProps {
@@ -184,26 +68,6 @@ function ActivityItem({ activity, index }: ActivityItemProps) {
   );
 }
 
-// Custom Tooltip
-function CustomTooltip({ active, payload, label }: { active?: boolean; payload?: any[]; label?: string }) {
-  if (active && payload && payload.length) {
-    return (
-      <div className="bg-[var(--nezuko-surface)] border border-[var(--nezuko-border)] rounded-xl p-3 shadow-2xl backdrop-blur-xl">
-        <p className="text-xs text-[var(--text-muted)] mb-1">{label}</p>
-        {payload.map((entry, idx) => (
-          <div key={idx} className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
-            <p className="text-sm font-semibold" style={{ color: entry.color }}>
-              {entry.value}
-            </p>
-          </div>
-        ))}
-      </div>
-    );
-  }
-  return null;
-}
-
 export default function Dashboard() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [trends, setTrends] = useState<ChartDataPoint[]>([]);
@@ -235,25 +99,19 @@ export default function Dashboard() {
   ];
 
   if (isLoading || !stats) {
-    return (
-      <div className="flex items-center justify-center min-h-[80vh] w-full">
-        <motion.div 
-          className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-        />
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (
     <div className="space-y-8">
       {/* Epic Header */}
-      <FadeIn>
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div>
-            <div className="flex items-center gap-3 mb-2">
-              <Floating amplitude={3} duration={3}>
+      <PageHeader 
+        title="Dashboard" 
+        highlight="Overview" 
+        description="Real-time monitoring and analytics for your Telegram bot infrastructure."
+      >
+        <div className="hidden md:flex items-center gap-3 mb-1 mr-4">
+             <Floating amplitude={3} duration={3}>
                 <div className="relative">
                   <Activity className="w-5 h-5 text-green-500" />
                   <motion.span 
@@ -264,49 +122,41 @@ export default function Dashboard() {
                 </div>
               </Floating>
               <span className="text-xs font-mono text-[var(--text-muted)] uppercase tracking-widest">System Online</span>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
-              Dashboard <span className="gradient-text">Overview</span>
-            </h1>
-            <p className="text-[var(--text-muted)]">Real-time monitoring and analytics for your Telegram bot infrastructure.</p>
-          </div>
-          
-          <div className="flex items-center gap-3">
-            <motion.button 
-              className="w-12 h-12 flex items-center justify-center rounded-xl glass text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors group"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Search className="w-5 h-5 transition-transform group-hover:rotate-12" />
-            </motion.button>
-            <motion.button 
-              className="relative w-12 h-12 flex items-center justify-center rounded-xl glass text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors group"
-              onClick={() => setNotificationCount(0)}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Bell className="w-5 h-5 transition-transform group-hover:rotate-12" />
-              {notificationCount > 0 && (
-                <motion.span 
-                  className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-red-500 to-pink-500 text-white text-xs font-bold rounded-full flex items-center justify-center border-2 border-[var(--nezuko-bg)]"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-                >
-                  {notificationCount}
-                </motion.span>
-              )}
-            </motion.button>
-            <MagneticButton 
-              variant="primary"
-              className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold"
-            >
-              <Plus className="w-4 h-4" />
-              New Bot
-            </MagneticButton>
-          </div>
         </div>
-      </FadeIn>
+
+        <motion.button 
+          className="w-12 h-12 flex items-center justify-center rounded-xl glass text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors group"
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <Search className="w-5 h-5 transition-transform group-hover:rotate-12" />
+        </motion.button>
+        <motion.button 
+          className="relative w-12 h-12 flex items-center justify-center rounded-xl glass text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors group"
+          onClick={() => setNotificationCount(0)}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <Bell className="w-5 h-5 transition-transform group-hover:rotate-12" />
+          {notificationCount > 0 && (
+            <motion.span 
+              className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-red-500 to-pink-500 text-white text-xs font-bold rounded-full flex items-center justify-center border-2 border-[var(--nezuko-bg)]"
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 15 }}
+            >
+              {notificationCount}
+            </motion.span>
+          )}
+        </motion.button>
+        <MagneticButton 
+          variant="primary"
+          className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold"
+        >
+          <Plus className="w-4 h-4" />
+          New Bot
+        </MagneticButton>
+      </PageHeader>
 
       {/* Stats Grid with 3D Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -349,12 +199,12 @@ export default function Dashboard() {
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Verification Trends */}
-        <TiltCard className="lg:col-span-2 p-6" index={4} glowColor={`${accentColor}15`}>
-          <div className="flex justify-between items-start mb-6">
-            <div>
-              <h3 className="text-xl font-bold text-[var(--text-primary)]">Verification Trends</h3>
-              <p className="text-sm text-[var(--text-muted)]">Volume over last 24 hours</p>
-            </div>
+        <DashboardCard 
+          title="Verification Trends" 
+          subtitle="Volume over last 24 hours"
+          className="lg:col-span-2"
+          index={4}
+          action={
             <div className="flex gap-2">
               {['1H', '24H', '7D', '30D'].map((period, idx) => (
                 <motion.button 
@@ -370,8 +220,9 @@ export default function Dashboard() {
                 </motion.button>
               ))}
             </div>
-          </div>
-          <div className="h-64">
+          }
+        >
+           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={trends} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
@@ -391,14 +242,15 @@ export default function Dashboard() {
               </AreaChart>
             </ResponsiveContainer>
           </div>
-        </TiltCard>
+        </DashboardCard>
 
         {/* Status Breakdown */}
-        <TiltCard className="p-6" index={5} glowColor={`${accentColor}10`}>
-          <div className="mb-4">
-            <h3 className="text-xl font-bold text-[var(--text-primary)]">Status Breakdown</h3>
-            <p className="text-sm text-[var(--text-muted)]">Real-time gateway status</p>
-          </div>
+        <DashboardCard 
+          title="Status Breakdown" 
+          subtitle="Real-time gateway status"
+          index={5}
+          glowColor={`${accentColor}10`}
+        >
           <div className="flex flex-col items-center">
             <div className="relative w-48 h-48">
               <ResponsiveContainer width="100%" height="100%">
@@ -421,7 +273,9 @@ export default function Dashboard() {
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-4xl font-black text-[var(--text-primary)]">98%</span>
+                <span className="text-4xl font-black text-[var(--text-primary)]">
+                    <AnimatedCounter value={98} suffix="%" />
+                </span>
                 <span className="text-xs text-[var(--text-muted)] uppercase tracking-wider">Active</span>
               </div>
             </div>
@@ -441,30 +295,25 @@ export default function Dashboard() {
               ))}
             </div>
           </div>
-        </TiltCard>
+        </DashboardCard>
       </div>
 
       {/* Recent Activity */}
-      <TiltCard className="p-8" index={6}>
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h3 className="text-xl font-bold text-[var(--text-primary)]">Recent Activity</h3>
-            <p className="text-sm text-[var(--text-muted)]">Latest events from your bot</p>
-          </div>
-          <motion.button 
-            className="text-sm font-medium text-primary hover:opacity-80 transition-all"
-            whileHover={{ scale: 1.05, x: 5 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            View All Logs →
-          </motion.button>
-        </div>
+      <DashboardCard className="p-8" index={6} title="Recent Activity" subtitle="Latest events from your bot" action={
+             <motion.button 
+             className="text-sm font-medium text-primary hover:opacity-80 transition-all"
+             whileHover={{ scale: 1.05, x: 5 }}
+             whileTap={{ scale: 0.95 }}
+           >
+             View All Logs →
+           </motion.button>
+      }>
         <div className="space-y-2">
           {activities.map((activity, idx) => (
             <ActivityItem key={activity.id} activity={activity} index={idx} />
           ))}
         </div>
-      </TiltCard>
+      </DashboardCard>
     </div>
   );
 }

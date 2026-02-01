@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
-import { Filter, RefreshCw, Plus, TrendingUp, Users, Radio, CheckCircle, Headphones, Bot, History, Lock, Archive, Search } from 'lucide-react';
+import { Filter, RefreshCw, Plus, Users, Radio, CheckCircle, Headphones, Bot, History, Lock, Archive, Search } from 'lucide-react';
 import { mockApi } from '@/data/mockData';
 import type { TelegramAsset } from '@/types';
 import { cn } from '@/lib/utils';
@@ -9,175 +9,13 @@ import MagneticButton from '@/components/MagneticButton';
 import { FadeIn } from '@/components/PageTransition';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// Animated Counter Component (matching Dashboard)
-function AnimatedCounter({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
-  const [displayValue, setDisplayValue] = useState(0);
-  
-  useEffect(() => {
-    const duration = 1500;
-    const steps = 60;
-    const increment = value / steps;
-    let current = 0;
-    
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= value) {
-        setDisplayValue(value);
-        clearInterval(timer);
-      } else {
-        setDisplayValue(Math.floor(current));
-      }
-    }, duration / steps);
-    
-    return () => clearInterval(timer);
-  }, [value]);
-
-  return (
-    <span className="tabular-nums">
-      {prefix}{displayValue.toLocaleString()}{suffix}
-    </span>
-  );
-}
-
-// Overview Stat Card (matching Dashboard style)
-interface OverviewCardProps {
-  title: string;
-  value: number;
-  suffix?: string;
-  change?: string;
-  changeType?: 'positive' | 'neutral';
-  icon: React.ElementType;
-  gradientColor: string;
-  index: number;
-}
-
-function OverviewCard({ title, value, suffix = '', change, changeType, icon: Icon, gradientColor, index }: OverviewCardProps) {
-  return (
-    <TiltCard index={index} className="group" glowColor={`${gradientColor}20`}>
-      <div className="p-6 relative z-10">
-        {/* Shimmer Effect */}
-        <div className="absolute inset-0 shimmer pointer-events-none" />
-        
-        {/* Top Glow */}
-        <motion.div 
-          className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl opacity-0 group-hover:opacity-50 transition-opacity duration-700"
-          style={{ background: gradientColor }}
-        />
-        
-        <div className="flex justify-between items-start mb-4 relative">
-          <div>
-            <p className="text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">{title}</p>
-          </div>
-          <motion.div 
-            className="w-12 h-12 rounded-xl flex items-center justify-center"
-            style={{ 
-              background: `linear-gradient(135deg, ${gradientColor}30, ${gradientColor}10)`,
-              border: `1px solid ${gradientColor}40`,
-              boxShadow: `0 8px 32px ${gradientColor}30`
-            }}
-            whileHover={{ scale: 1.1, rotate: 6 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-          >
-            <Icon className="w-5 h-5" style={{ color: gradientColor }} />
-          </motion.div>
-        </div>
-        
-        <motion.h2 
-          className="text-4xl font-extrabold mb-3 origin-left"
-          style={{ color: 'var(--text-primary)' }}
-          whileHover={{ scale: 1.05 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-        >
-          <AnimatedCounter value={value} suffix={suffix} />
-        </motion.h2>
-        
-        {change && (
-          <div className="flex items-center gap-3">
-            <motion.span 
-              className={cn(
-                "inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border",
-                changeType === 'positive' 
-                  ? 'bg-green-500/10 text-green-500 border-green-500/20' 
-                  : 'bg-gray-500/10 text-[var(--text-muted)] border-gray-500/20'
-              )}
-              whileHover={{ scale: 1.05 }}
-            >
-              {changeType === 'positive' && <TrendingUp className="w-3 h-3 mr-1" />}
-              {change}
-            </motion.span>
-          </div>
-        )}
-        
-        {/* Sparkline */}
-        <svg className="absolute bottom-4 right-4 w-24 h-10 opacity-30 group-hover:opacity-60 transition-opacity" viewBox="0 0 100 40" fill="none">
-          <path 
-            d="M0 35 Q 15 30, 30 25 T 60 20 T 100 5" 
-            stroke={gradientColor} 
-            strokeWidth="2.5" 
-            strokeLinecap="round"
-            className="drop-shadow-lg"
-          />
-          <defs>
-            <linearGradient id={`channels-grad-${index}`} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor={gradientColor} stopOpacity="0.3" />
-              <stop offset="100%" stopColor={gradientColor} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path 
-            d="M0 35 Q 15 30, 30 25 T 60 20 T 100 5 V 40 H 0 Z" 
-            fill={`url(#channels-grad-${index})`}
-          />
-        </svg>
-      </div>
-    </TiltCard>
-  );
-}
-
-// Badge Component
-function AssetBadge({ label, type }: { label: string; type: string }) {
-  const { resolvedTheme } = useTheme();
-  
-  const styles: Record<string, { bg: string; text: string; border: string }> = {
-    primary: { 
-      bg: resolvedTheme === 'dark' ? 'bg-primary/10' : 'bg-primary/10', 
-      text: 'text-primary', 
-      border: 'border-primary/20' 
-    },
-    success: { 
-      bg: resolvedTheme === 'dark' ? 'bg-green-500/10' : 'bg-green-100', 
-      text: resolvedTheme === 'dark' ? 'text-green-400' : 'text-green-700', 
-      border: resolvedTheme === 'dark' ? 'border-green-500/20' : 'border-green-200'
-    },
-    warning: { 
-      bg: resolvedTheme === 'dark' ? 'bg-orange-500/10' : 'bg-orange-100', 
-      text: resolvedTheme === 'dark' ? 'text-orange-400' : 'text-orange-700', 
-      border: resolvedTheme === 'dark' ? 'border-orange-500/20' : 'border-orange-200'
-    },
-    error: { 
-      bg: resolvedTheme === 'dark' ? 'bg-red-500/10' : 'bg-red-100', 
-      text: resolvedTheme === 'dark' ? 'text-red-400' : 'text-red-700', 
-      border: resolvedTheme === 'dark' ? 'border-red-500/20' : 'border-red-200'
-    },
-    info: { 
-      bg: resolvedTheme === 'dark' ? 'bg-blue-500/10' : 'bg-blue-100', 
-      text: resolvedTheme === 'dark' ? 'text-blue-400' : 'text-blue-700', 
-      border: resolvedTheme === 'dark' ? 'border-blue-500/20' : 'border-blue-200'
-    },
-    neutral: { 
-      bg: resolvedTheme === 'dark' ? 'bg-gray-500/10' : 'bg-gray-100', 
-      text: resolvedTheme === 'dark' ? 'text-gray-400' : 'text-gray-600', 
-      border: resolvedTheme === 'dark' ? 'border-gray-500/20' : 'border-gray-200'
-    },
-  };
-
-  const style = styles[type] || styles.neutral;
-
-  return (
-    <span className={cn("px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border transition-all duration-200", style.bg, style.text, style.border)}>
-      {label}
-    </span>
-  );
-}
+// Asset Card Component
+// Keeping AssetCard local as it has very specific layout logic for this page
+import StatCard from '@/components/StatCard';
+import PageHeader from '@/components/layout/PageHeader';
+import StatusBadge from '@/components/StatusBadge';
+import AnimatedCounter from '@/components/AnimatedCounter';
+import PageLoader from '@/components/PageLoader';
 
 // Asset Card Component
 interface AssetCardProps {
@@ -256,14 +94,14 @@ function AssetCard({ asset, index }: AssetCardProps) {
               </h3>
               <div className="flex gap-2 mt-2 flex-wrap">
                 {asset.badges.map((badge, idx) => (
-                  <AssetBadge key={idx} label={badge.label} type={badge.type} />
+                  <StatusBadge key={idx} label={badge.label} variant={badge.type as any} />
                 ))}
               </div>
             </div>
           </div>
-          {asset.status === 'restricted' && <AssetBadge label="Restricted" type="error" />}
-          {asset.status === 'active' && asset.accessLevel && <AssetBadge label={asset.accessLevel} type="success" />}
-          {isArchived && <AssetBadge label="Read Only" type="neutral" />}
+          {asset.status === 'restricted' && <StatusBadge label="Restricted" variant="error" />}
+          {asset.status === 'active' && asset.accessLevel && <StatusBadge label={asset.accessLevel} variant="success" />}
+          {isArchived && <StatusBadge label="Read Only" variant="neutral" />}
         </div>
 
         <div className="mt-6">
@@ -274,7 +112,7 @@ function AssetCard({ asset, index }: AssetCardProps) {
               style={{ color: isArchived ? 'var(--text-muted)' : 'var(--text-primary)' }}
               whileHover={{ scale: isArchived ? 1 : 1.05 }}
             >
-              {asset.members.toLocaleString()}
+              <AnimatedCounter value={asset.members} />
             </motion.span>
             <div className="flex flex-col items-end">
               {!isArchived && asset.membersChangeType !== 'neutral' ? (
@@ -444,59 +282,45 @@ export default function Channels() {
   }, [assets, activeTab, searchQuery]);
 
   if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-[80vh] w-full">
-        <motion.div 
-          className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-        />
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (
     <div className="space-y-8">
       {/* Header */}
-      <FadeIn>
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
-              Channels & <span className="gradient-text">Groups</span>
-            </h1>
-            <p className="text-[var(--text-muted)] max-w-2xl">
-              Manage permissions, configurations, and monitor health status across all your connected Telegram communities.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <motion.button 
-              className="flex items-center px-4 py-2.5 glass rounded-xl text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--nezuko-border-hover)] transition-all duration-300"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Filter className="w-4 h-4 mr-2" />
-              Filter
-            </motion.button>
-            <MagneticButton
-              onClick={handleSync}
-              disabled={isSyncing}
-              className="flex items-center gap-2"
-            >
-              <motion.div
-                animate={isSyncing ? { rotate: 360 } : { rotate: 0 }}
-                transition={{ duration: 1, repeat: isSyncing ? Infinity : 0, ease: 'linear' }}
-              >
-                <RefreshCw className="w-4 h-4" />
-              </motion.div>
-              {isSyncing ? 'Syncing...' : 'Sync Assets'}
-            </MagneticButton>
-          </div>
-        </header>
-      </FadeIn>
+      {/* Header */}
+      <PageHeader
+        title="Channels &"
+        highlight="Groups"
+        description="Manage permissions, configurations, and monitor health status across all your connected Telegram communities."
+      >
+        <motion.button 
+          className="flex items-center px-4 py-2.5 glass rounded-xl text-sm font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--nezuko-border-hover)] transition-all duration-300"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          <Filter className="w-4 h-4 mr-2" />
+          Filter
+        </motion.button>
+        <MagneticButton
+          onClick={handleSync}
+          disabled={isSyncing}
+          className="flex items-center gap-2"
+        >
+          <motion.div
+            animate={isSyncing ? { rotate: 360 } : { rotate: 0 }}
+            transition={{ duration: 1, repeat: isSyncing ? Infinity : 0, ease: 'linear' }}
+          >
+            <RefreshCw className="w-4 h-4" />
+          </motion.div>
+          {isSyncing ? 'Syncing...' : 'Sync Assets'}
+        </MagneticButton>
+      </PageHeader>
 
       {/* Overview Stats */}
+      {/* Overview Stats */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <OverviewCard
+        <StatCard
           title="Total Audience"
           value={1.2}
           suffix="M"
@@ -506,7 +330,7 @@ export default function Channels() {
           gradientColor={accentColor}
           index={0}
         />
-        <OverviewCard
+        <StatCard
           title="Active Channels"
           value={24}
           change="+2 new"
@@ -515,7 +339,7 @@ export default function Channels() {
           gradientColor={accentColor}
           index={1}
         />
-        <OverviewCard
+        <StatCard
           title="System Health"
           value={99.9}
           suffix="%"
