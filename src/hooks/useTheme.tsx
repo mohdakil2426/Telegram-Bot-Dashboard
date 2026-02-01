@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 
 type Theme = 'dark' | 'light' | 'system';
-export type AccentId = 'cyberpunk' | 'matrix' | 'synthwave' | 'system-error' | 'admin' | 'docker' | 'toxic' | 'night-city' | 'galaxy' | 'volcano' | 'abyss';
+export type AccentId = 'cyberpunk' | 'matrix' | 'synthwave' | 'system-error' | 'admin' | 'docker' | 'toxic' | 'night-city' | 'galaxy' | 'volcano' | 'abyss' | 'custom';
 
 interface AccentConfig {
   id: AccentId;
@@ -16,9 +16,11 @@ interface ThemeContextType {
   resolvedTheme: 'dark' | 'light';
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
-  accentColor: string; // Kept as string (hex) for backward compatibility
+  accentColor: string;
   accentId: AccentId;
   setAccentColor: (id: AccentId) => void;
+  customColor: string;
+  setCustomColor: (color: string) => void;
   accentGradient: string;
   animations: boolean;
   setAnimations: (enabled: boolean) => void;
@@ -32,7 +34,59 @@ interface ThemeContextType {
   setParticleDensity: (density: number) => void;
 }
 
+// Helper to convert Hex to HSL
+function hexToHSL(hex: string): string {
+  let r = 0, g = 0, b = 0;
+  if (hex.length === 4) {
+    r = parseInt("0x" + hex[1] + hex[1]);
+    g = parseInt("0x" + hex[2] + hex[2]);
+    b = parseInt("0x" + hex[3] + hex[3]);
+  } else if (hex.length === 7) {
+    r = parseInt("0x" + hex[1] + hex[2]);
+    g = parseInt("0x" + hex[3] + hex[4]);
+    b = parseInt("0x" + hex[5] + hex[6]);
+  }
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const cmin = Math.min(r, g, b),
+        cmax = Math.max(r, g, b),
+        delta = cmax - cmin;
+  let h = 0, s = 0, l = 0;
+
+  if (delta === 0) h = 0;
+  else if (cmax === r) h = ((g - b) / delta) % 6;
+  else if (cmax === g) h = (b - r) / delta + 2;
+  else h = (r - g) / delta + 4;
+
+  h = Math.round(h * 60);
+  if (h < 0) h += 360;
+
+  l = (cmax + cmin) / 2;
+  s = delta === 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+  s = +(s * 100).toFixed(1);
+  l = +(l * 100).toFixed(1);
+
+  return `${h} ${s}% ${l}%`;
+}
+
+// Helper to generate a complementary gradient
+function generateGradient(hex: string): string {
+  // Simple hue shift for 2nd color
+  const hsl = hexToHSL(hex);
+  const [h, s, l] = hsl.split(' ').map(v => parseFloat(v));
+  const h2 = (h + 40) % 360;
+  return `linear-gradient(135deg, ${hex} 0%, hsl(${h2}, ${s}%, ${l}%) 100%)`;
+}
+
 export const ACCENT_THEMES: Record<AccentId, AccentConfig> = {
+  'custom': {
+    id: 'custom',
+    name: 'Custom',
+    hsl: '0 0% 100%',
+    hex: '#ffffff',
+    gradient: 'none'
+  },
   'cyberpunk': { 
     id: 'cyberpunk',
     name: 'Cyberpunk', 
@@ -118,6 +172,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>('dark');
   const [resolvedTheme, setResolvedTheme] = useState<'dark' | 'light'>('dark');
   const [accentId, setAccentIdState] = useState<AccentId>('cyberpunk');
+  const [customColor, setCustomColorState] = useState<string>('#3b82f6');
   const [animations, setAnimationsState] = useState(true);
   const [glassEffects, setGlassEffectsState] = useState(true);
   const [reducedMotion, setReducedMotionState] = useState(false);
@@ -129,6 +184,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const savedTheme = localStorage.getItem('nezuko-theme') as Theme;
     const savedAccentId = localStorage.getItem('nezuko-accent-id') as AccentId;
+    const savedCustomColor = localStorage.getItem('nezuko-custom-color');
     const savedAnimations = localStorage.getItem('nezuko-animations');
     const savedGlass = localStorage.getItem('nezuko-glass');
     const savedReducedMotion = localStorage.getItem('nezuko-reduced-motion');
@@ -139,10 +195,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setThemeState(savedTheme);
     }
     // Backward compatibility or direct ID load
-    if (savedAccentId && ACCENT_THEMES[savedAccentId]) {
+    if (savedAccentId) {
       setAccentIdState(savedAccentId);
     }
     
+    if (savedCustomColor) setCustomColorState(savedCustomColor);
     if (savedAnimations !== null) setAnimationsState(savedAnimations === 'true');
     if (savedGlass !== null) setGlassEffectsState(savedGlass === 'true');
     if (savedReducedMotion !== null) setReducedMotionState(savedReducedMotion === 'true');
@@ -186,7 +243,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (!isInitialized) return;
     
     const root = document.documentElement;
-    const colorData = ACCENT_THEMES[accentId] || ACCENT_THEMES['cyberpunk'];
+    let colorData = ACCENT_THEMES[accentId];
+    
+    // Handle Custom Color
+    if (accentId === 'custom') {
+      const hsl = hexToHSL(customColor);
+      const gradient = generateGradient(customColor);
+      colorData = {
+        id: 'custom',
+        name: 'Custom',
+        hsl: hsl,
+        hex: customColor,
+        gradient: gradient
+      };
+    } else if (!colorData) {
+       colorData = ACCENT_THEMES['cyberpunk'];
+    }
     
     if (colorData) {
       // Set all CSS variables that use primary color
@@ -203,7 +275,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
     
     localStorage.setItem('nezuko-accent-id', accentId);
-  }, [accentId, isInitialized]);
+    localStorage.setItem('nezuko-custom-color', customColor); // Persist custom color too
+  }, [accentId, customColor, isInitialized]);
 
   // Apply animation preferences immediately
   useEffect(() => {
@@ -280,7 +353,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       accentColor: ACCENT_THEMES[accentId]?.hex || '#d946ef',
       accentId,
       setAccentColor,
-      accentGradient: ACCENT_THEMES[accentId]?.gradient || '',
+      customColor,
+      setCustomColor: setCustomColorState,
+      accentGradient: (accentId === 'custom' ? generateGradient(customColor) : ACCENT_THEMES[accentId]?.gradient) || '',
       animations,
       setAnimations,
       glassEffects,

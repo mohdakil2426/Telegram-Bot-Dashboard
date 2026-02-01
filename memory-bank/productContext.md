@@ -62,8 +62,11 @@ The Nezuko Dashboard was created as a modern, visually striking admin interface 
 6. **Personalization**
    - Settings page for theme preferences
    - Live preview of theme changes
-   - Accent color selection with immediate application
-   - Animation and effect toggles
+   - **Custom Accent Engine**:
+     - 11 Preset Gradient Themes (Cyberpunk, Matrix, Galaxy, etc.)
+     - **Custom Color Picker**: Choose any hex color
+     - Auto-generated gradients for custom colors
+   - Animation and effect toggles (Glassmorphism, Particles)
 
 ## User Experience Goals
 

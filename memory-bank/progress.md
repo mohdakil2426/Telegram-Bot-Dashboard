@@ -44,7 +44,7 @@
 
 #### Settings Page
 - [x] Theme selector (Dark/Light/System)
-- [x] Accent color picker (11 colors: 8 presets + Galaxy/Volcano/Abyss)
+- [x] Accent color picker (11 presets + Custom Hex/Color Picker)
 - [x] Animation toggle
 - [x] Glass effects toggle
 - [x] Reduced motion toggle

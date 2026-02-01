@@ -283,6 +283,10 @@ ThemeProvider
 - Accent colors update CSS variables in real-time
 - Theme changes apply instantly without page reload
 - Glass effects toggle backdrop-filter
+- **Custom Color Engine**:
+  - Accepts user Hex input
+  - Calculates HSL for CSS variables
+  - Generates linear-gradient with hue-shifted complementary color
 
 ### Dynamic Accent Color Pattern
 
@@ -327,16 +331,15 @@ background: `radial-gradient(circle, ${accentColor}14 0%, transparent 70%)`
 ```
 
 **4. Available Accent Colors**
-| Name | Hex | HSL |
-|------|-----|-----|
-| Purple | #a855f7 | 270 91% 65% |
-| Blue | #3b82f6 | 217 91% 60% |
-| Green | #22c55e | 142 76% 45% |
-| Amber | #f59e0b | 38 92% 50% |
-| Red | #ef4444 | 0 84% 60% |
-| Pink | #ec4899 | 330 81% 60% |
-| Cyan | #06b6d4 | 189 94% 43% |
-| Orange | #f97316 | 25 95% 53% |
+| ID | Name | Type | Description |
+|----|------|------|-------------|
+| cyberpunk | Cyberpunk | Gradient | Neon Pink #d946ef -> Cyan |
+| matrix | Matrix | Gradient | Green #4ade80 -> Lime |
+| synthwave | Synthwave | Gradient | Purple #9333ea -> Orange |
+| galaxy | Galaxy | Multi-Stop | Indigo -> Purple -> Pink -> Rose |
+| volcano | Volcano | Multi-Stop | Gold -> Orange -> Red -> Maroon |
+| ... | ... | ... | 7 other presets |
+| custom | Custom | Dynamic | User defined Hex + Auto-generated Gradient |
 
 **Note**: Overview cards are intentionally EXCLUDED from accent color changes.
 

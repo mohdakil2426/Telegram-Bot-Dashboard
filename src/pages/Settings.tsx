@@ -1,12 +1,25 @@
-import { Moon, Sun, Monitor, Palette, Sparkles, Check, Eye, EyeOff, Zap } from 'lucide-react';
+import { Moon, Sun, Monitor, Palette, Sparkles, Check, Eye, EyeOff, Zap, Plus } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useTheme, ACCENT_THEMES, type AccentId } from '@/hooks/useTheme';
 import { toast } from 'sonner';
 import TiltCard from '@/components/TiltCard';
 import { FadeIn } from '@/components/PageTransition';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useState } from 'react';
 
 // Theme Option Card
 interface ThemeOptionProps {
@@ -140,6 +153,110 @@ function AccentColorOption({ color, gradient, name, isSelected, onClick, index }
       </span>
     </motion.button>
   );
+}
+
+function CustomAccentOption({ isSelected, color }: { isSelected: boolean; color: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <motion.button
+          className={cn(
+            "flex flex-col items-center gap-1.5 p-2 rounded-xl transition-all duration-300 group hover:bg-[var(--nezuko-surface-hover)] border border-transparent",
+            isSelected && "bg-[var(--nezuko-surface)] border-[var(--nezuko-border)]"
+          )}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+        >
+          <div className={cn(
+            "w-10 h-10 rounded-full flex items-center justify-center border transition-all",
+            isSelected ? "border-[var(--text-primary)]" : "border-dashed border-[var(--text-muted)] group-hover:border-[var(--text-primary)]"
+          )}
+          style={{ background: isSelected ? color : 'transparent' }}
+          >
+            {isSelected ? (
+               <Check className="w-4 h-4 text-white mix-blend-difference" />
+            ) : (
+               <Plus className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--text-primary)]" />
+            )}
+          </div>
+          <span className={cn("text-[10px] font-medium transition-colors text-center w-full truncate px-1", isSelected ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]")}>
+            Custom
+          </span>
+        </motion.button>
+      </DialogTrigger>
+      <CustomColorDialogContent onClose={() => setIsOpen(false)} />
+    </Dialog>
+  );
+}
+
+function CustomColorDialogContent({ onClose }: { onClose: () => void }) {
+  const { customColor, setCustomColor, setAccentColor } = useTheme();
+  const [localColor, setLocalColor] = useState(customColor);
+
+  const handleSave = () => {
+    setCustomColor(localColor);
+    setAccentColor('custom');
+    toast.success('Custom color applied!');
+    onClose();
+  };
+
+  return (
+      <DialogContent className="sm:max-w-md bg-[var(--nezuko-surface)] border-[var(--nezuko-border)] text-[var(--text-primary)]">
+        <DialogHeader>
+          <DialogTitle>Custom Accent Color</DialogTitle>
+          <DialogDescription>
+            Choose a custom color for your dashboard. We'll automatically generate the gradients.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col gap-6 py-4">
+          <div className="flex items-center gap-4">
+             <div 
+               className="w-20 h-20 rounded-2xl border-2 border-[var(--nezuko-border)] shadow-xl transition-colors"
+               style={{ backgroundColor: localColor }}
+             />
+             <div className="flex-1 space-y-2">
+               <Label htmlFor="color-hex">Hex Code</Label>
+               <div className="flex gap-2">
+                 <Input
+                   id="color-hex"
+                   value={localColor}
+                   onChange={(e) => setLocalColor(e.target.value)}
+                   className="font-mono uppercase"
+                   placeholder="#000000"
+                 />
+                 <div className="relative w-12 h-10 overflow-hidden rounded-md border border-[var(--nezuko-border)] cursor-pointer">
+                   <input
+                     type="color"
+                     value={localColor}
+                     onChange={(e) => setLocalColor(e.target.value)}
+                     className="absolute inset-0 w-[150%] h-[150%] -top-[25%] -left-[25%] p-0 border-0 cursor-pointer"
+                   />
+                 </div>
+               </div>
+             </div>
+          </div>
+          
+          <div className="space-y-2">
+            <Label>Gradient Preview</Label>
+            <div 
+              className="h-12 w-full rounded-xl"
+              style={{ background: `linear-gradient(135deg, ${localColor} 0%, hsl(${ (parseInt("0x"+(localColor.length===7?localColor.slice(1,3):"00"))/255*360 + 40)%360 }, 80%, 60%) 100%)` }} 
+            >
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={handleSave} className="bg-primary text-primary-foreground hover:bg-primary/90">
+            Apply Color
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+  )
 }
 
 // Setting Section
@@ -316,7 +433,9 @@ export default function Settings() {
         delay={0.2}
       >
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
-          {Object.values(ACCENT_THEMES).map(({ id, name, gradient, hex }, idx) => (
+          {Object.values(ACCENT_THEMES)
+            .filter(t => t.id !== 'custom')
+            .map(({ id, name, gradient, hex }, idx) => (
             <AccentColorOption
               key={id}
               id={id}
@@ -328,6 +447,10 @@ export default function Settings() {
               index={idx}
             />
           ))}
+          <CustomAccentOption 
+            isSelected={accentId === 'custom'}
+            color={useTheme().customColor}
+          />
         </div>
       </SettingSection>
       
