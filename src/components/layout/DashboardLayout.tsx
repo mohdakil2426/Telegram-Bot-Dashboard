@@ -46,7 +46,7 @@ export default function DashboardLayout() {
       />
       
       <Sidebar />
-      <main className="lg:ml-64 p-4 sm:p-6 lg:p-8 overflow-y-auto min-h-screen relative z-10">
+      <main className="lg:ml-64 p-4 sm:p-6 lg:p-8 overflow-y-auto min-h-screen relative z-10 pt-20 lg:pt-8">
         <div className="max-w-7xl mx-auto">
           <Outlet />
         </div>

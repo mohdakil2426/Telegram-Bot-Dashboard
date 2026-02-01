@@ -150,6 +150,7 @@ Settings
 - UI state (hover, expanded, selected)
 - Animation states (position, transform)
 - Canvas particles (refs for performance)
+- Mobile sidebar open/closed state
 
 ### Data Flow
 
@@ -202,12 +203,52 @@ User Action
    - Mouse interaction with attraction force
    - Connection lines between nearby particles
 
+5. **Mobile Sidebar** (CSS Transitions)
+   - Uses CSS `transition-transform duration-300` instead of Framer Motion
+   - Better performance for simple show/hide effects
+   - Controlled via `translate-x` classes
+
 ### Animation Performance
 
 - **GPU Acceleration**: `will-change-transform`, `transform3d`
 - **Passive Listeners**: Scroll and mouse events marked passive
 - **RequestAnimationFrame**: Canvas animations use rAF
 - **Reduced Motion**: Respects `prefers-reduced-motion`
+- **CSS Transitions**: Used for sidebar instead of Framer Motion for simpler effects
+
+## Responsive Design Patterns
+
+### Breakpoint Strategy
+- **Mobile First**: Base styles for mobile, `md:` and `lg:` for larger screens
+- **lg (1024px)**: Primary breakpoint for desktop vs mobile layout
+
+### Sidebar Responsive Behavior
+```typescript
+// Mobile (< 1024px): Hidden by default, slides in on toggle
+className={cn(
+  "fixed w-64 left-0",
+  isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+)}
+// Desktop (≥ 1024px): Always visible via lg:translate-x-0
+```
+
+### Typography Responsive Pattern
+```typescript
+// All page headers use this pattern
+<h1 className="text-4xl md:text-5xl font-black tracking-tight mb-2">
+  Page <span className="gradient-text">Title</span>
+</h1>
+```
+
+### Content Visibility Pattern
+```typescript
+// Elements that should hide on mobile sidebar when closed:
+// Previously: className="hidden lg:block"
+// Now: No hidden class - visible when sidebar opens
+
+// Desktop-only elements (like detailed user info when sidebar is collapsed):
+// Use: className="hidden lg:block" only for desktop-exclusive content
+```
 
 ## Theming System
 
@@ -330,3 +371,10 @@ src/
 3. AnimatePresence triggers exit animation
 4. New page mounts with entry animation
 5. ParticleBackground continues running
+
+### Mobile Sidebar Toggle Flow
+1. User clicks hamburger button
+2. `setIsMobileOpen(!isMobileOpen)` called
+3. CSS transition animates sidebar position
+4. Backdrop overlay appears/disappears
+5. Clicking nav item calls `setIsMobileOpen(false)`

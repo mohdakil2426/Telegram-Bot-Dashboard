@@ -248,12 +248,12 @@ export default function Settings() {
     <div className="space-y-8">
       {/* Header */}
       <FadeIn>
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
               Appearance <span className="gradient-text">Settings</span>
             </h1>
-            <p className="text-[var(--text-muted)] mt-1 text-sm">Customize how Nezuko looks and feels.</p>
+            <p className="text-[var(--text-muted)]">Customize how Nezuko looks and feels.</p>
           </div>
           <motion.button
             onClick={handleSave}

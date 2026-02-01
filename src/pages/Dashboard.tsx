@@ -264,7 +264,7 @@ export default function Dashboard() {
               </Floating>
               <span className="text-xs font-mono text-[var(--text-muted)] uppercase tracking-widest">System Online</span>
             </div>
-            <h1 className="text-5xl font-black tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
+            <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
               Dashboard <span className="gradient-text">Overview</span>
             </h1>
             <p className="text-[var(--text-muted)]">Real-time monitoring and analytics for your Telegram bot infrastructure.</p>

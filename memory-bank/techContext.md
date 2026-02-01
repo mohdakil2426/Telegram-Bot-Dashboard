@@ -211,6 +211,47 @@ Light mode:
 - **CSS Variables**: Dynamic theming support
 - **Inline Styles**: Dynamic values (colors, transforms)
 - **Canvas API**: Particle background rendering
+- **CSS Transitions**: Mobile sidebar animations (not Framer Motion)
+
+## Responsive Design Implementation
+
+### Breakpoints (Tailwind Default)
+| Breakpoint | Min Width | Usage |
+|------------|-----------|-------|
+| sm | 640px | Small tablets |
+| md | 768px | Tablets |
+| lg | 1024px | Desktop (sidebar breakpoint) |
+| xl | 1280px | Large desktop |
+| 2xl | 1536px | Extra large screens |
+
+### Key Responsive Classes Used
+
+#### Typography
+```css
+/* Page headers - responsive sizing */
+text-4xl md:text-5xl font-black
+```
+
+#### Sidebar
+```css
+/* Hidden on mobile, visible on desktop */
+-translate-x-full lg:translate-x-0
+
+/* Smooth slide animation */
+transition-transform duration-300 ease-in-out
+```
+
+#### Layout
+```css
+/* Sidebar margin on desktop only */
+lg:ml-64
+
+/* Responsive padding */
+p-4 sm:p-6 lg:p-8
+
+/* Top padding for mobile header */
+pt-20 lg:pt-8
+```
 
 ## Package Scripts
 
@@ -262,6 +303,7 @@ Light mode:
 - Passive event listeners for scroll/mouse
 - Canvas uses requestAnimationFrame
 - will-change hints for animated elements
+- CSS transitions for sidebar (better performance than JS animations)
 
 ### Loading Strategy
 - Fonts loaded via Google Fonts CDN
@@ -298,3 +340,30 @@ Light mode:
 - ESLint for code standards
 - TypeScript for type safety
 - No testing framework currently configured
+
+## Recent Technical Changes (Feb 2026)
+
+### Sidebar Animation Refactor
+- **Before**: Framer Motion `animate={{ x: 0 }}` for sidebar
+- **After**: CSS `transition-transform duration-300` with Tailwind classes
+- **Reason**: Framer Motion was conflicting with responsive classes
+
+### Mobile Sidebar Implementation
+```typescript
+// Toggle state controls visibility
+const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+// CSS classes handle animation
+className={cn(
+  "transition-transform duration-300 ease-in-out",
+  isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+)}
+```
+
+### Typography Standardization
+All page headers now use:
+```typescript
+<h1 className="text-4xl md:text-5xl font-black tracking-tight mb-2">
+  Title <span className="gradient-text">Word</span>
+</h1>
+```

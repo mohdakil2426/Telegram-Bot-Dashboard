@@ -44,7 +44,8 @@ The Nezuko Dashboard was created as a modern, visually striking admin interface 
 3. **Navigation**
    - Fixed sidebar with magnetic hover effects on nav items
    - Active route highlighted with indicator line
-   - Mobile: Hamburger menu with slide-out drawer
+   - Mobile: Hamburger menu with slide-out drawer (sidebar hidden by default)
+   - All navigation labels visible on both desktop and mobile
 
 4. **Analytics Deep-Dive**
    - Detailed metrics cards with change percentages
@@ -83,6 +84,12 @@ The Nezuko Dashboard was created as a modern, visually striking admin interface 
 - **Fluid**: Animations run at 60fps
 - **Reliable**: No layout shifts or unexpected behavior
 
+### Mobile Experience (Added Feb 2026)
+- **Adaptive Layout**: Sidebar hidden by default, content takes full width
+- **Touch-Friendly**: Large touch targets for mobile interactions
+- **Consistent Labels**: All navigation text visible when sidebar is open
+- **Smooth Transitions**: Sidebar slides in/out with 300ms animation
+
 ## Key User Scenarios
 
 ### Scenario 1: Daily Monitoring
@@ -93,7 +100,7 @@ The Nezuko Dashboard was created as a modern, visually striking admin interface 
 ### Scenario 2: New Channel Setup
 > As a community manager, I want to add a new channel to monitoring and verify it's properly configured.
 
-**Flow**: Login → Channels → Search/Filter → Verify status badges → Settings (if config needed)
+**Flow**: Login → Channels & Groups → Search/Filter → Verify status badges → Settings (if config needed)
 
 ### Scenario 3: Performance Review
 > As a system operator, I need to generate insights about command usage and user engagement for a weekly report.
@@ -105,6 +112,11 @@ The Nezuko Dashboard was created as a modern, visually striking admin interface 
 
 **Flow**: Login → Settings → Select Dark theme → Disable animations → Changes apply immediately
 
+### Scenario 5: Mobile Dashboard Check (Added Feb 2026)
+> As an admin on the go, I want to quickly check stats from my phone without a cumbersome interface.
+
+**Flow**: Login → Dashboard (mobile view) → Tap hamburger → Navigate via sidebar → Sidebar auto-closes on selection
+
 ## Design Principles
 
 1. **Dark First**: Default dark theme optimized for long monitoring sessions
@@ -112,6 +124,21 @@ The Nezuko Dashboard was created as a modern, visually striking admin interface 
 3. **Information Hierarchy**: Most important metrics are largest and most prominent
 4. **Consistent Language**: Same icons, colors, and patterns used throughout
 5. **Progressive Disclosure**: Advanced options available but not overwhelming
+6. **Mobile Parity**: Mobile users get the same functionality, just adapted layout
+
+## Typography Consistency (Feb 2026)
+
+All page headers now follow a unified pattern:
+- **Font**: `font-black` (900 weight)
+- **Size**: `text-4xl` on mobile, `text-5xl` on desktop (`md:text-5xl`)
+- **Gradient**: Second word uses `gradient-text` class for visual accent
+- **Spacing**: `tracking-tight mb-2` for tight letter spacing and consistent margin
+
+Examples:
+- Dashboard **Overview**
+- Analytics **Overview**
+- Channels & **Groups**
+- Appearance **Settings**
 
 ## Competitive Differentiation
 
@@ -120,3 +147,4 @@ Unlike generic admin templates, Nezuko Dashboard offers:
 - **Advanced visual effects** (particles, glass morphism, 3D tilt)
 - **Comprehensive theming** (8 accent colors, 3 theme modes, animation controls)
 - **Telegram-specific features** (channel/group terminology, verification tracking)
+- **Polished mobile experience** (responsive sidebar, adaptive typography)

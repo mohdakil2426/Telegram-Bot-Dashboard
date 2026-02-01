@@ -275,12 +275,12 @@ export default function Analytics() {
     <div className="space-y-8">
       {/* Header */}
       <FadeIn>
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
+            <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
               Analytics <span className="gradient-text">Overview</span>
             </h1>
-            <p className="text-[var(--text-muted)] mt-1 text-sm">Real-time system performance and engagement metrics.</p>
+            <p className="text-[var(--text-muted)]">Real-time system performance and engagement metrics.</p>
           </div>
           <div className="flex items-center gap-4">
             {/* Time Range */}

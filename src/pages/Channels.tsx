@@ -366,16 +366,16 @@ export default function Channels() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
 
-  useEffect(() => {
-    loadAssets();
-  }, []);
-
   const loadAssets = async () => {
     setIsLoading(true);
     const data = await mockApi.getTelegramAssets();
     setAssets(data);
     setIsLoading(false);
   };
+
+  useEffect(() => {
+    loadAssets();
+  }, []);
 
   const handleSync = async () => {
     setIsSyncing(true);
@@ -426,12 +426,12 @@ export default function Channels() {
     <div className="space-y-8">
       {/* Header */}
       <FadeIn>
-        <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              Groups & <span className="gradient-text">Channels</span>
+            <h1 className="text-4xl md:text-5xl font-black tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
+              Channels & <span className="gradient-text">Groups</span>
             </h1>
-            <p className="text-[var(--text-muted)] mt-2 max-w-2xl text-sm leading-relaxed">
+            <p className="text-[var(--text-muted)] max-w-2xl">
               Manage permissions, configurations, and monitor health status across all your connected Telegram communities.
             </p>
           </div>

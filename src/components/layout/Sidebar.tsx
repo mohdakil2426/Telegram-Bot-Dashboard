@@ -1,21 +1,21 @@
-import { useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useAuth } from '@/hooks/useAuth';
-import { useTheme } from '@/hooks/useTheme';
-import { 
-  LayoutDashboard, 
-  BarChart3, 
-  Layers, 
-  Settings, 
+import { useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
+import {
+  LayoutDashboard,
+  BarChart3,
+  Layers,
+  Settings,
   Zap,
   MoreVertical,
   Sun,
   Moon,
   Menu,
   X,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface NavItem {
   path: string;
@@ -24,23 +24,23 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { path: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { path: '/channels', label: 'Channels & Groups', icon: Layers },
+  { path: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { path: "/analytics", label: "Analytics", icon: BarChart3 },
+  { path: "/channels", label: "Channels & Groups", icon: Layers },
 ];
 
 const systemItems: NavItem[] = [
-  { path: '/settings', label: 'Settings', icon: Settings },
+  { path: "/settings", label: "Settings", icon: Settings },
 ];
 
 // Magnetic Nav Item
-function MagneticNavItem({ 
-  item, 
-  isActive, 
-  onClick 
-}: { 
-  item: NavItem; 
-  isActive: boolean; 
+function MagneticNavItem({
+  item,
+  isActive,
+  onClick,
+}: {
+  item: NavItem;
+  isActive: boolean;
   onClick: () => void;
 }) {
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -62,7 +62,7 @@ function MagneticNavItem({
   return (
     <motion.div
       animate={{ x: position.x, y: position.y }}
-      transition={{ type: 'spring', stiffness: 400, damping: 20 }}
+      transition={{ type: "spring", stiffness: 400, damping: 20 }}
     >
       <NavLink
         to={item.path}
@@ -70,16 +70,16 @@ function MagneticNavItem({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         className={cn(
-          'flex items-center px-3 py-3 rounded-xl transition-all duration-300 group relative overflow-hidden',
+          "flex items-center px-3 py-3 rounded-xl transition-all duration-300 group relative overflow-hidden",
           isActive
-            ? 'bg-primary/10 text-primary border border-primary/20'
-            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5'
+            ? "bg-primary/10 text-primary border border-primary/20"
+            : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5",
         )}
       >
         {/* Active indicator line */}
         <AnimatePresence>
           {isActive && (
-            <motion.div 
+            <motion.div
               className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-r-full"
               initial={{ scaleY: 0 }}
               animate={{ scaleY: 1 }}
@@ -88,25 +88,30 @@ function MagneticNavItem({
             />
           )}
         </AnimatePresence>
-        
+
         {/* Glow effect on hover */}
         <div
           className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
           style={{
-            background: 'radial-gradient(circle at center, rgba(168, 85, 247, 0.1), transparent 70%)',
+            background:
+              "radial-gradient(circle at center, rgba(168, 85, 247, 0.1), transparent 70%)",
           }}
         />
-        
+
         <motion.div
           whileHover={{ scale: 1.1, rotate: 5 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+          transition={{ type: "spring", stiffness: 400, damping: 15 }}
         >
-          <Icon className={cn(
-            'w-5 h-5 transition-all duration-300 flex-shrink-0',
-            isActive ? 'text-primary' : 'group-hover:text-[var(--text-primary)]'
-          )} />
+          <Icon
+            className={cn(
+              "w-5 h-5 transition-all duration-300 flex-shrink-0",
+              isActive
+                ? "text-primary"
+                : "group-hover:text-[var(--text-primary)]",
+            )}
+          />
         </motion.div>
-        <span className="hidden lg:block ml-3 font-medium text-sm whitespace-nowrap overflow-hidden text-ellipsis relative z-10">
+        <span className="ml-3 font-medium text-sm whitespace-nowrap overflow-hidden text-ellipsis relative z-10">
           {item.label}
         </span>
       </NavLink>
@@ -121,27 +126,34 @@ export default function Sidebar() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const isActive = (path: string) => {
-    return location.pathname === path || location.pathname.startsWith(path + '/');
+    return (
+      location.pathname === path || location.pathname.startsWith(path + "/")
+    );
   };
 
   return (
     <>
       {/* Mobile Header */}
-      <motion.div 
+      <motion.div
         className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-[var(--nezuko-surface)]/90 backdrop-blur-xl border-b border-[var(--nezuko-border)] z-30 flex items-center justify-between px-4"
         initial={{ y: -100 }}
         animate={{ y: 0 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+        transition={{ type: "spring", stiffness: 300, damping: 30 }}
       >
         <div className="flex items-center gap-3">
-          <motion.div 
+          <motion.div
             className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg"
             whileHover={{ scale: 1.1, rotate: 5 }}
             whileTap={{ scale: 0.95 }}
           >
             <Zap className="w-4 h-4" />
           </motion.div>
-          <span className="font-extrabold text-lg" style={{ color: 'var(--text-primary)' }}>NEZUKO</span>
+          <span
+            className="font-extrabold text-lg"
+            style={{ color: "var(--text-primary)" }}
+          >
+            NEZUKO
+          </span>
         </div>
         <motion.button
           onClick={() => setIsMobileOpen(!isMobileOpen)}
@@ -178,7 +190,7 @@ export default function Sidebar() {
       {/* Mobile Overlay */}
       <AnimatePresence>
         {isMobileOpen && (
-          <motion.div 
+          <motion.div
             className="lg:hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-20"
             onClick={() => setIsMobileOpen(false)}
             initial={{ opacity: 0 }}
@@ -189,32 +201,36 @@ export default function Sidebar() {
       </AnimatePresence>
 
       {/* Sidebar */}
-      <motion.aside 
+      <motion.aside
         className={cn(
-          "fixed h-full bg-[var(--nezuko-surface)]/95 backdrop-blur-xl border-r border-[var(--nezuko-border)] flex flex-col justify-between z-20",
-          "lg:w-64 lg:translate-x-0",
-          isMobileOpen ? "w-64 translate-x-0" : "w-64 -translate-x-full lg:translate-x-0",
-          "top-16 lg:top-0 h-[calc(100vh-64px)] lg:h-screen"
+          "fixed h-full bg-[var(--nezuko-surface)]/95 backdrop-blur-xl border-r border-[var(--nezuko-border)] flex flex-col justify-between z-20 transition-transform duration-300 ease-in-out",
+          "w-64 left-0",
+          "top-16 lg:top-0 h-[calc(100vh-64px)] lg:h-screen",
+          // Mobile: show/hide based on state, Desktop: always visible
+          isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
-        initial={{ x: -100, opacity: 0 }}
-        animate={{ x: isMobileOpen ? 0 : undefined, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+        initial={false}
       >
         {/* Logo - Desktop only */}
-        <motion.div 
+        <motion.div
           className="hidden lg:flex h-16 items-center px-6 mb-2"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <motion.div 
+          <motion.div
             className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg mr-3"
             whileHover={{ scale: 1.1, rotate: 5 }}
             whileTap={{ scale: 0.95 }}
           >
             <Zap className="w-5 h-5" />
           </motion.div>
-          <span className="font-extrabold text-xl tracking-wide" style={{ color: 'var(--text-primary)' }}>NEZUKO</span>
+          <span
+            className="font-extrabold text-xl tracking-wide"
+            style={{ color: "var(--text-primary)" }}
+          >
+            NEZUKO
+          </span>
         </motion.div>
 
         {/* Navigation */}
@@ -227,22 +243,22 @@ export default function Sidebar() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 + idx * 0.1 }}
               >
-                <MagneticNavItem 
-                  item={item} 
-                  isActive={isActive(item.path)} 
+                <MagneticNavItem
+                  item={item}
+                  isActive={isActive(item.path)}
                   onClick={() => setIsMobileOpen(false)}
                 />
               </motion.div>
             ))}
 
             {/* System Section */}
-            <motion.div 
+            <motion.div
               className="pt-6 pb-2"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
             >
-              <p className="hidden lg:block px-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
+              <p className="px-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider">
                 System
               </p>
             </motion.div>
@@ -254,9 +270,9 @@ export default function Sidebar() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.5 + idx * 0.1 }}
               >
-                <MagneticNavItem 
-                  item={item} 
-                  isActive={isActive(item.path)} 
+                <MagneticNavItem
+                  item={item}
+                  isActive={isActive(item.path)}
                   onClick={() => setIsMobileOpen(false)}
                 />
               </motion.div>
@@ -265,7 +281,7 @@ export default function Sidebar() {
         </div>
 
         {/* Bottom Section */}
-        <motion.div 
+        <motion.div
           className="p-4 space-y-3 border-t border-[var(--nezuko-border)]/50"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -278,13 +294,13 @@ export default function Sidebar() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >
-            <motion.div 
+            <motion.div
               className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center group-hover:bg-primary/10 transition-colors flex-shrink-0"
               whileHover={{ rotate: 180 }}
               transition={{ duration: 0.3 }}
             >
               <AnimatePresence mode="wait">
-                {resolvedTheme === 'dark' ? (
+                {resolvedTheme === "dark" ? (
                   <motion.div
                     key="moon"
                     initial={{ rotate: -90, opacity: 0 }}
@@ -307,36 +323,44 @@ export default function Sidebar() {
                 )}
               </AnimatePresence>
             </motion.div>
-            <span className="hidden lg:block ml-3 text-sm font-medium whitespace-nowrap">
-              {resolvedTheme === 'dark' ? 'Dark Mode' : 'Light Mode'}
+            <span className="ml-3 text-sm font-medium whitespace-nowrap">
+              {resolvedTheme === "dark" ? "Dark Mode" : "Light Mode"}
             </span>
           </motion.button>
 
           {/* User Profile */}
-          <motion.div 
+          <motion.div
             className="bg-white/5 border border-white/5 rounded-xl p-3 flex items-center hover:border-primary/20 transition-all duration-300"
             whileHover={{ scale: 1.02 }}
           >
             <div className="relative flex-shrink-0">
               <img
-                src={user?.avatar || 'https://api.dicebear.com/7.x/avataaars/svg?seed=default'}
-                alt={user?.name || 'User'}
+                src={
+                  user?.avatar ||
+                  "https://api.dicebear.com/7.x/avataaars/svg?seed=default"
+                }
+                alt={user?.name || "User"}
                 className="w-10 h-10 rounded-full border border-primary/30 p-0.5 transition-transform duration-300 hover:scale-110"
               />
-              <span 
+              <span
                 className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-[var(--nezuko-surface)] rounded-full animate-pulse"
-                style={{ boxShadow: '0 0 6px rgba(34, 197, 94, 0.5)' }} 
+                style={{ boxShadow: "0 0 6px rgba(34, 197, 94, 0.5)" }}
               />
             </div>
-            <div className="hidden lg:block ml-3 flex-1 min-w-0">
-              <p className="text-sm font-bold truncate" style={{ color: 'var(--text-primary)' }}>{user?.name || 'User'}</p>
+            <div className="ml-3 flex-1 min-w-0">
+              <p
+                className="text-sm font-bold truncate"
+                style={{ color: "var(--text-primary)" }}
+              >
+                {user?.name || "User"}
+              </p>
               <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-medium bg-primary/20 text-primary border border-primary/20">
-                {user?.role || 'User'}
+                {user?.role || "User"}
               </span>
             </div>
-            <motion.button 
+            <motion.button
               onClick={logout}
-              className="hidden lg:flex ml-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 rounded-lg hover:bg-white/5"
+              className="ml-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1 rounded-lg hover:bg-white/5"
               whileHover={{ scale: 1.1, rotate: 90 }}
               whileTap={{ scale: 0.9 }}
             >
