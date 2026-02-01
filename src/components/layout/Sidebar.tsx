@@ -50,9 +50,13 @@ function MagneticNavItem({
     const rect = e.currentTarget.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
-    const distanceX = (e.clientX - centerX) * 0.15;
-    const distanceY = (e.clientY - centerY) * 0.15;
-    setPosition({ x: distanceX, y: distanceY });
+    
+    // Use requestAnimationFrame to avoid layout thrashing
+    requestAnimationFrame(() => {
+        const distanceX = (e.clientX - centerX) * 0.15;
+        const distanceY = (e.clientY - centerY) * 0.15;
+        setPosition({ x: distanceX, y: distanceY });
+    });
   };
 
   const handleMouseLeave = () => {
