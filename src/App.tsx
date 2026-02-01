@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
-import { ThemeProvider } from '@/hooks/useTheme';
+import { ThemeProvider, useTheme } from '@/hooks/useTheme';
 import { Toaster } from '@/components/ui/sonner';
 import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
@@ -9,7 +10,6 @@ import Channels from '@/pages/Channels';
 import Settings from '@/pages/Settings';
 import NotFound from '@/pages/NotFound';
 import DashboardLayout from '@/components/layout/DashboardLayout';
-import ParticleBackground from '@/components/ParticleBackground';
 import PageTransition from '@/components/PageTransition';
 
 // Protected Route Component
@@ -34,15 +34,17 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-// App content with particle background
+// App content with animation config
 function AppContent() {
-  const { isAuthenticated } = useAuth();
+  const { reducedMotion, animations } = useTheme();
+  
+  // Determine motion reduction: true if reducedMotion is on OR animations are off
+  const shouldReduceMotion = reducedMotion || !animations;
   
   return (
-    <>
-      {isAuthenticated && <ParticleBackground />}
+    <MotionConfig reducedMotion={shouldReduceMotion ? "always" : "never"}>
       <AppRoutes />
-    </>
+    </MotionConfig>
   );
 }
 

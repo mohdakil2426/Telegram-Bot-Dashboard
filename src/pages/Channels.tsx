@@ -563,7 +563,7 @@ export default function Channels() {
                   "px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wide transition-all duration-300 whitespace-nowrap",
                   activeTab === tab
                     ? "bg-primary/20 text-primary border border-primary/20"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--nezuko-surface-hover)]"
                 )}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}

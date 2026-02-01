@@ -11,6 +11,7 @@ import { Eye, EyeOff, Mail, Lock, LogIn, Shield, Sun, Moon } from 'lucide-react'
 // Particle Background Component
 function ParticleBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { animations } = useTheme();
   
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -52,11 +53,14 @@ function ParticleBackground() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       
       particles.forEach((p, i) => {
-        p.x += p.vx;
-        p.y += p.vy;
-        
-        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+        // Only update positions if animations are enabled
+        if (animations) {
+          p.x += p.vx;
+          p.y += p.vy;
+          
+          if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+        }
         
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -88,7 +92,7 @@ function ParticleBackground() {
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(animationId);
     };
-  }, []);
+  }, [animations]);
   
   return (
     <canvas 
@@ -98,6 +102,7 @@ function ParticleBackground() {
     />
   );
 }
+
 
 // Floating Orbs Component
 function FloatingOrbs() {

@@ -1,6 +1,7 @@
 import { useRef, useState, useCallback } from 'react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
+import { useTheme } from '@/hooks/useTheme';
 
 interface TiltCardProps {
   children: React.ReactNode;
@@ -17,10 +18,13 @@ export default function TiltCard({
   className, 
   index = 0, 
   intensity = 15,
-  glowColor = 'rgba(168, 85, 247, 0.15)',
+  glowColor,
   enableTilt = true,
   enableGlow = true
 }: TiltCardProps) {
+  const { accentColor } = useTheme();
+  // Use provided glowColor or derive from accent color
+  const effectiveGlowColor = glowColor || `${accentColor}25`;
   const cardRef = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState({ rotateX: 0, rotateY: 0, scale: 1 });
   const [glowPosition, setGlowPosition] = useState({ x: 50, y: 50 });
@@ -88,7 +92,7 @@ export default function TiltCard({
         <div 
           className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
           style={{
-            background: `radial-gradient(600px circle at ${glowPosition.x}% ${glowPosition.y}%, ${glowColor}, transparent 40%)`,
+            background: `radial-gradient(600px circle at ${glowPosition.x}% ${glowPosition.y}%, ${effectiveGlowColor}, transparent 40%)`,
             opacity: isHovered ? 1 : 0,
             transition: 'opacity 0.4s ease',
           }}
@@ -108,7 +112,7 @@ export default function TiltCard({
         className="absolute inset-0 rounded-2xl pointer-events-none transition-opacity duration-500"
         style={{
           boxShadow: isHovered 
-            ? `inset 0 1px 0 0 rgba(255,255,255,0.1), 0 0 30px -10px ${glowColor}`
+            ? `inset 0 1px 0 0 rgba(255,255,255,0.1), 0 0 30px -10px ${effectiveGlowColor}`
             : 'inset 0 1px 0 0 rgba(255,255,255,0.05)',
           opacity: isHovered ? 1 : 0,
         }}

@@ -129,7 +129,7 @@
     content: '';
     @apply absolute inset-0 opacity-0 transition-opacity duration-700 pointer-events-none;
     background: 
-      radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(168, 85, 247, 0.12), transparent 40%);
+      radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), hsl(var(--primary) / 0.12), transparent 40%);
   }
   
   .premium-card:hover::before {
@@ -153,12 +153,12 @@
   }
   
   .premium-card:hover {
-    border-color: rgba(168, 85, 247, 0.3);
+    border-color: hsl(var(--primary) / 0.3);
     transform: translateY(-16px) rotateX(2deg) rotateY(-2deg) scale(1.02);
     box-shadow: 
       0 40px 80px -20px rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(168, 85, 247, 0.2),
-      0 0 60px -20px rgba(168, 85, 247, 0.3),
+      0 0 0 1px hsl(var(--primary) / 0.2),
+      0 0 60px -20px hsl(var(--primary) / 0.3),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
   }
   
@@ -169,8 +169,8 @@
   .light .premium-card:hover {
     box-shadow: 
       0 40px 80px -20px rgba(0, 0, 0, 0.15),
-      0 0 0 1px rgba(124, 58, 237, 0.15),
-      0 0 60px -20px rgba(124, 58, 237, 0.2),
+      0 0 0 1px hsl(var(--primary) / 0.15),
+      0 0 60px -20px hsl(var(--primary) / 0.2),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
   }
   
@@ -270,9 +270,9 @@
     animation: pulseGlow 3s ease-in-out infinite;
   }
   
-  /* Gradient Text */
+  /* Gradient Text - Uses accent color */
   .gradient-text {
-    background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue), var(--accent-cyan));
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.8), hsl(var(--primary) / 0.6));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -300,8 +300,8 @@
   /* Grid Pattern - Ultra Visible */
   .bg-grid-pattern {
     background-image: 
-      linear-gradient(to right, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+      linear-gradient(to right, rgba(255, 255, 255, 0.30) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.30) 1px, transparent 1px);
     background-size: 40px 40px;
   }
   
@@ -314,8 +314,8 @@
   /* Animated Grid */
   .bg-grid-animated {
     background-image: 
-      linear-gradient(to right, rgba(168, 85, 247, 0.1) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(168, 85, 247, 0.1) 1px, transparent 1px);
+      linear-gradient(to right, hsl(var(--primary) / 0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--primary) / 0.1) 1px, transparent 1px);
     background-size: 60px 60px;
     animation: gridMove 20s linear infinite;
   }
@@ -333,7 +333,7 @@
     height: 200%;
     top: -50%;
     left: -50%;
-    background: radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 60%);
+    background: radial-gradient(circle, hsl(var(--primary) / 0.15) 0%, transparent 60%);
     opacity: 0;
     transition: opacity 0.5s ease;
     pointer-events: none;
@@ -423,27 +423,40 @@
   .stagger-7 { animation-delay: 0.35s; }
   .stagger-8 { animation-delay: 0.4s; }
   
-  /* No animations */
-  .no-animations .animate-fade-in,
-  .no-animations .animate-slide-up,
-  .no-animations .animate-scale-in,
-  .no-animations .animate-bounce-in,
-  .no-animations .shimmer::after {
+  /* No animations - Comprehensive disable */
+  .no-animations * {
     animation: none !important;
+    transition: none !important;
   }
   
-  /* Reduce motion */
-  .reduce-motion * {
+  .no-animations .shimmer::after,
+  .no-animations .shimmer::before {
+    display: none !important;
+  }
+
+  /* Disable hover transforms when animations are off */
+  .no-animations *:hover {
+    transform: none !important;
+  }
+  
+  /* Reduce motion - Accessibility setting */
+  .reduce-motion *,
+  .reduce-motion *::before,
+  .reduce-motion *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
   
-  /* No glass */
+  /* No glass - Remove all backdrop blur effects */
   .no-glass .glass,
-  .no-glass .premium-card {
+  .no-glass .premium-card,
+  .no-glass [class*="backdrop-blur"],
+  .no-glass [class*="glass"] {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+    background: var(--nezuko-surface) !important;
   }
 }
 
@@ -524,13 +537,13 @@
 
 /* Selection */
 ::selection {
-  background: rgba(168, 85, 247, 0.3);
+  background: hsl(var(--primary) / 0.3);
   color: inherit;
 }
 
 /* Focus States */
 *:focus-visible {
-  outline: 2px solid var(--accent-purple);
+  outline: 2px solid hsl(var(--primary));
   outline-offset: 2px;
 }
 

@@ -1,6 +1,7 @@
 import { useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useTheme } from '@/hooks/useTheme';
 
 interface MagneticButtonProps {
   children: React.ReactNode;
@@ -24,6 +25,7 @@ export default function MagneticButton({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
+  const { accentColor } = useTheme();
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
     if (!buttonRef.current || disabled) return;
@@ -107,8 +109,8 @@ export default function MagneticButton({
         className="absolute inset-0 rounded-xl"
         animate={{
           boxShadow: isHovered 
-            ? '0 0 30px -5px rgba(168, 85, 247, 0.4)'
-            : '0 0 0px 0px rgba(168, 85, 247, 0)',
+            ? `0 0 30px -5px ${accentColor}66`
+            : `0 0 0px 0px ${accentColor}00`,
         }}
         transition={{ duration: 0.3 }}
       />

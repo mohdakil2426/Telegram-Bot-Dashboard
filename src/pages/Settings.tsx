@@ -1,5 +1,6 @@
-import { Moon, Sun, Monitor, Palette, Sparkles, Check, Eye, EyeOff } from 'lucide-react';
+import { Moon, Sun, Monitor, Palette, Sparkles, Check, Eye, EyeOff, Zap } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
+import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/hooks/useTheme';
 import { toast } from 'sonner';
@@ -52,7 +53,7 @@ function ThemeOption({ label, description, icon: Icon, isSelected, onClick, prev
       <motion.div
         className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
         style={{
-          background: isSelected ? 'radial-gradient(circle at center, rgba(168, 85, 247, 0.1), transparent 70%)' : 'none',
+          background: isSelected ? 'radial-gradient(circle at center, hsl(var(--primary) / 0.15), transparent 70%)' : 'none',
         }}
       />
       
@@ -148,7 +149,7 @@ interface SettingSectionProps {
 
 function SettingSection({ title, description, icon: Icon, children, delay = 0 }: SettingSectionProps) {
   return (
-    <TiltCard className="p-6" index={0} glowColor="rgba(168, 85, 247, 0.1)">
+    <TiltCard className="p-6" index={0}>
       <FadeIn delay={delay}>
         <div className="flex items-start gap-4 mb-6">
           <motion.div 
@@ -224,7 +225,11 @@ export default function Settings() {
     glassEffects,
     setGlassEffects,
     reducedMotion,
-    setReducedMotion 
+    setReducedMotion,
+    particles,
+    setParticles,
+    particleDensity,
+    setParticleDensity
   } = useTheme();
 
   const accentColors = [
@@ -438,6 +443,73 @@ export default function Settings() {
               className="data-[state=checked]:bg-yellow-500"
             />
           </motion.div>
+
+          {/* Particles Toggle */}
+          <motion.div 
+            className="flex items-center justify-between py-2 border-t border-[var(--nezuko-border)]/50"
+            whileHover={{ x: 5 }}
+          >
+            <div className="flex items-center gap-3">
+              <motion.div 
+                className={cn(
+                  "w-10 h-10 rounded-lg flex items-center justify-center transition-colors",
+                  particles ? "bg-primary/10 text-primary" : "bg-[var(--nezuko-surface-hover)] text-[var(--text-muted)]"
+                )}
+                animate={particles ? { scale: [1, 1.1, 1] } : {}}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                <Zap className="w-5 h-5" />
+              </motion.div>
+              <div>
+                <p className="font-medium" style={{ color: 'var(--text-primary)' }}>Particle Effects</p>
+                <p className="text-xs text-[var(--text-muted)]">Enable floating particle background</p>
+              </div>
+            </div>
+            <Switch
+              checked={particles}
+              onCheckedChange={setParticles}
+              className="data-[state=checked]:bg-primary"
+            />
+          </motion.div>
+
+          {/* Particle Density Slider */}
+          {particles && (
+            <motion.div 
+              className="py-4 border-t border-[var(--nezuko-border)]/50"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+            >
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <motion.div 
+                    className="w-10 h-10 rounded-lg flex items-center justify-center bg-primary/10 text-primary"
+                    whileHover={{ scale: 1.1 }}
+                  >
+                    <Sparkles className="w-5 h-5" />
+                  </motion.div>
+                  <div>
+                    <p className="font-medium" style={{ color: 'var(--text-primary)' }}>Particle Density</p>
+                    <p className="text-xs text-[var(--text-muted)]">Adjust the amount of particles ({particleDensity}%)</p>
+                  </div>
+                </div>
+              </div>
+              <div className="px-12">
+                <Slider
+                  value={[particleDensity]}
+                  onValueChange={(value) => setParticleDensity(value[0])}
+                  min={10}
+                  max={100}
+                  step={10}
+                  className="w-full"
+                />
+                <div className="flex justify-between text-xs text-[var(--text-muted)] mt-2">
+                  <span>Less</span>
+                  <span>More</span>
+                </div>
+              </div>
+            </motion.div>
+          )}
         </div>
       </SettingSection>
 

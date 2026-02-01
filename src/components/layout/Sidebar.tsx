@@ -94,7 +94,7 @@ function MagneticNavItem({
           className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
           style={{
             background:
-              "radial-gradient(circle at center, rgba(168, 85, 247, 0.1), transparent 70%)",
+              "radial-gradient(circle at center, hsl(var(--primary) / 0.15), transparent 70%)",
           }}
         />
 

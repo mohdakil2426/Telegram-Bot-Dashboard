@@ -325,7 +325,7 @@ export default function Analytics() {
                     "px-4 py-2 rounded-lg transition-all duration-300",
                     timeRange === range 
                       ? 'bg-primary text-white' 
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--nezuko-surface-hover)]'
                   )}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
@@ -547,7 +547,7 @@ export default function Analytics() {
                   "px-4 py-1.5 text-xs font-bold rounded-lg transition-all duration-300",
                   logFilter === filter
                     ? 'text-white bg-primary'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--nezuko-surface-hover)]'
                 )}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -567,7 +567,7 @@ export default function Analytics() {
                 {filteredLogs.map((log, idx) => (
                   <motion.tr 
                     key={log.id} 
-                    className="border-b border-[var(--nezuko-border)]/50 hover:bg-white/5 transition-all duration-200 group"
+                    className="border-b border-[var(--nezuko-border)]/50 hover:bg-[var(--nezuko-surface-hover)] transition-all duration-200 group"
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 20 }}

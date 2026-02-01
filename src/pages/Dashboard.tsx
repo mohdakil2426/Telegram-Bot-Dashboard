@@ -158,7 +158,7 @@ function ActivityItem({ activity, index }: ActivityItemProps) {
 
   return (
     <motion.div 
-      className="relative pl-10 py-4 group hover:bg-white/5 rounded-xl transition-colors cursor-pointer"
+      className="relative pl-10 py-4 group hover:bg-[var(--nezuko-surface-hover)] rounded-xl transition-colors cursor-pointer"
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay: 0.3 + index * 0.08, type: 'spring', stiffness: 300, damping: 25 }}
@@ -361,7 +361,7 @@ export default function Dashboard() {
               {['1H', '24H', '7D', '30D'].map((period, idx) => (
                 <motion.button 
                   key={period}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium glass hover:bg-primary/10 hover:text-primary transition-all"
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium glass text-[var(--text-primary)] hover:bg-primary/10 hover:text-primary transition-all"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   initial={{ opacity: 0, y: -10 }}

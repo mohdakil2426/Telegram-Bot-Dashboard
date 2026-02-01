@@ -16,6 +16,10 @@ interface ThemeContextType {
   setGlassEffects: (enabled: boolean) => void;
   reducedMotion: boolean;
   setReducedMotion: (enabled: boolean) => void;
+  particles: boolean;
+  setParticles: (enabled: boolean) => void;
+  particleDensity: number;
+  setParticleDensity: (density: number) => void;
 }
 
 const ACCENT_COLORS: Record<AccentColor, { hsl: string; hex: string }> = {
@@ -38,6 +42,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [animations, setAnimationsState] = useState(true);
   const [glassEffects, setGlassEffectsState] = useState(true);
   const [reducedMotion, setReducedMotionState] = useState(false);
+  const [particles, setParticlesState] = useState(true);
+  const [particleDensity, setParticleDensityState] = useState(50);
   const [isInitialized, setIsInitialized] = useState(false);
 
   // Load preferences from localStorage on mount
@@ -47,6 +53,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const savedAnimations = localStorage.getItem('nezuko-animations');
     const savedGlass = localStorage.getItem('nezuko-glass');
     const savedReducedMotion = localStorage.getItem('nezuko-reduced-motion');
+    const savedParticles = localStorage.getItem('nezuko-particles');
+    const savedParticleDensity = localStorage.getItem('nezuko-particle-density');
     
     if (savedTheme && ['dark', 'light', 'system'].includes(savedTheme)) {
       setThemeState(savedTheme);
@@ -57,6 +65,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (savedAnimations !== null) setAnimationsState(savedAnimations === 'true');
     if (savedGlass !== null) setGlassEffectsState(savedGlass === 'true');
     if (savedReducedMotion !== null) setReducedMotionState(savedReducedMotion === 'true');
+    if (savedParticles !== null) setParticlesState(savedParticles === 'true');
+    if (savedParticleDensity !== null) setParticleDensityState(parseInt(savedParticleDensity, 10) || 50);
     
     setIsInitialized(true);
   }, []);
@@ -167,6 +177,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setReducedMotionState(enabled);
   };
 
+  const setParticles = (enabled: boolean) => {
+    setParticlesState(enabled);
+    localStorage.setItem('nezuko-particles', enabled.toString());
+  };
+
+  const setParticleDensity = (density: number) => {
+    setParticleDensityState(density);
+    localStorage.setItem('nezuko-particle-density', density.toString());
+  };
+
   return (
     <ThemeContext.Provider value={{
       theme,
@@ -181,6 +201,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       setGlassEffects,
       reducedMotion,
       setReducedMotion,
+      particles,
+      setParticles,
+      particleDensity,
+      setParticleDensity,
     }}>
       {children}
     </ThemeContext.Provider>

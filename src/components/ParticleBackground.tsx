@@ -16,10 +16,14 @@ export default function ParticleBackground() {
   const particlesRef = useRef<Particle[]>([]);
   const mouseRef = useRef({ x: 0, y: 0 });
   const animationRef = useRef<number | null>(null);
-  const { resolvedTheme, accentColor } = useTheme();
+  const { resolvedTheme, accentColor, particleDensity, animations } = useTheme();
 
   const initParticles = useCallback((width: number, height: number): Particle[] => {
-    const particleCount = Math.min(Math.floor((width * height) / 15000), 80);
+    // Base particle count: adjust by density (0-100)
+    // At 50, we get the original count. At 100, double. At 0, none.
+    const baseDensityFactor = 15000;
+    const adjustedDensityFactor = baseDensityFactor / (particleDensity / 50);
+    const particleCount = Math.min(Math.floor((width * height) / adjustedDensityFactor), Math.floor(80 * (particleDensity / 50)));
     const particles: Particle[] = [];
     
     const colors = resolvedTheme === 'dark' 
@@ -39,7 +43,7 @@ export default function ParticleBackground() {
     }
     
     return particles;
-  }, [resolvedTheme, accentColor]);
+  }, [resolvedTheme, accentColor, particleDensity]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -72,28 +76,30 @@ export default function ParticleBackground() {
       
       // Update and draw particles
       particles.forEach((particle, i) => {
-        // Mouse attraction (subtle)
-        const dx = mouse.x - particle.x;
-        const dy = mouse.y - particle.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        
-        if (dist < 200 && dist > 0) {
-          const force = (200 - dist) / 200 * 0.02;
-          particle.vx += (dx / dist) * force;
-          particle.vy += (dy / dist) * force;
+        // Mouse attraction (subtle) - only when animations enabled
+        if (animations) {
+          const dx = mouse.x - particle.x;
+          const dy = mouse.y - particle.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          
+          if (dist < 200 && dist > 0) {
+            const force = (200 - dist) / 200 * 0.02;
+            particle.vx += (dx / dist) * force;
+            particle.vy += (dy / dist) * force;
+          }
+          
+          // Apply velocity with damping
+          particle.x += particle.vx;
+          particle.y += particle.vy;
+          particle.vx *= 0.99;
+          particle.vy *= 0.99;
+          
+          // Wrap around edges
+          if (particle.x < 0) particle.x = canvas.width;
+          if (particle.x > canvas.width) particle.x = 0;
+          if (particle.y < 0) particle.y = canvas.height;
+          if (particle.y > canvas.height) particle.y = 0;
         }
-        
-        // Apply velocity with damping
-        particle.x += particle.vx;
-        particle.y += particle.vy;
-        particle.vx *= 0.99;
-        particle.vy *= 0.99;
-        
-        // Wrap around edges
-        if (particle.x < 0) particle.x = canvas.width;
-        if (particle.x > canvas.width) particle.x = 0;
-        if (particle.y < 0) particle.y = canvas.height;
-        if (particle.y > canvas.height) particle.y = 0;
         
         // Draw particle
         ctx.beginPath();
@@ -112,24 +118,22 @@ export default function ParticleBackground() {
             ctx.beginPath();
             ctx.moveTo(particle.x, particle.y);
             ctx.lineTo(other.x, other.y);
-            ctx.strokeStyle = resolvedTheme === 'dark' 
-              ? `rgba(168, 85, 247, ${0.15 * (1 - connDist / 120)})`
-              : `rgba(124, 58, 237, ${0.1 * (1 - connDist / 120)})`;
+            // Use accent color for connections (convert hex to rgba)
+            const alpha = (resolvedTheme === 'dark' ? 0.15 : 0.1) * (1 - connDist / 120);
+            ctx.strokeStyle = `${accentColor}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`;
             ctx.lineWidth = 0.5;
             ctx.stroke();
           }
         });
       });
       
-      // Draw mouse glow
+      // Draw mouse glow using accent color
       const gradient = ctx.createRadialGradient(
         mouse.x, mouse.y, 0,
         mouse.x, mouse.y, 300
       );
-      gradient.addColorStop(0, resolvedTheme === 'dark' 
-        ? `rgba(168, 85, 247, 0.08)` 
-        : `rgba(124, 58, 237, 0.05)`
-      );
+      const glowAlpha = resolvedTheme === 'dark' ? '14' : '0d'; // ~0.08 and ~0.05 in hex
+      gradient.addColorStop(0, `${accentColor}${glowAlpha}`);
       gradient.addColorStop(1, 'transparent');
       ctx.fillStyle = gradient;
       ctx.globalAlpha = 1;
@@ -147,7 +151,7 @@ export default function ParticleBackground() {
         cancelAnimationFrame(animationRef.current);
       }
     };
-  }, [initParticles, resolvedTheme]);
+  }, [initParticles, resolvedTheme, animations, accentColor]);
 
   return (
     <canvas
