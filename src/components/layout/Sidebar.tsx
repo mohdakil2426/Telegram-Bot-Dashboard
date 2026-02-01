@@ -142,7 +142,7 @@ export default function Sidebar() {
       >
         <div className="flex items-center gap-3">
           <motion.div
-            className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg"
+            className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white font-bold shadow-lg"
             whileHover={{ scale: 1.1, rotate: 5 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -219,7 +219,7 @@ export default function Sidebar() {
           transition={{ delay: 0.2 }}
         >
           <motion.div
-            className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-indigo-600 flex items-center justify-center text-white font-bold shadow-lg mr-3"
+            className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-white font-bold shadow-lg mr-3"
             whileHover={{ scale: 1.1, rotate: 5 }}
             whileTap={{ scale: 0.95 }}
           >

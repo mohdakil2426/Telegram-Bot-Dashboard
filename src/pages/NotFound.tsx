@@ -5,7 +5,7 @@ import { useTheme } from '@/hooks/useTheme';
 
 export default function NotFound() {
   const navigate = useNavigate();
-  const { resolvedTheme } = useTheme();
+  const { resolvedTheme, accentColor } = useTheme();
 
   return (
     <div className="min-h-screen bg-[var(--nezuko-bg)] bg-grid-pattern bg-[length:40px_40px] flex flex-col transition-colors duration-300">
@@ -13,8 +13,7 @@ export default function NotFound() {
       <header className="px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div 
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-white"
-            style={{ background: 'linear-gradient(135deg, var(--primary), #3b82f6)' }}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-white bg-primary"
           >
             <Shield className="w-4 h-4" />
           </div>
@@ -40,11 +39,11 @@ export default function NotFound() {
           <h1 
             className="text-[180px] md:text-[240px] font-black leading-none tracking-tighter text-transparent bg-clip-text select-none"
             style={{ 
-              backgroundImage: 'linear-gradient(135deg, var(--primary), #3b82f6)',
+              backgroundImage: 'linear-gradient(135deg, var(--primary), hsl(var(--primary) / 0.7))',
               textShadow: resolvedTheme === 'dark' 
-                ? '0 0 60px rgba(168, 85, 247, 0.5), 0 0 120px rgba(168, 85, 247, 0.3)'
-                : '0 0 40px rgba(168, 85, 247, 0.3), 0 0 80px rgba(168, 85, 247, 0.15)',
-              WebkitTextStroke: resolvedTheme === 'dark' ? '2px rgba(168, 85, 247, 0.3)' : '1px rgba(168, 85, 247, 0.2)'
+                ? `0 0 60px ${accentColor}80, 0 0 120px ${accentColor}4d`
+                : `0 0 40px ${accentColor}4d, 0 0 80px ${accentColor}26`,
+              WebkitTextStroke: resolvedTheme === 'dark' ? `2px ${accentColor}4d` : `1px ${accentColor}33`
             }}
           >
             404
@@ -112,7 +111,7 @@ export default function NotFound() {
           <Button
             onClick={() => navigate('/dashboard')}
             className="flex items-center gap-2 bg-primary hover:opacity-90 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 hover:scale-105"
-            style={{ boxShadow: '0 4px 20px -5px rgba(168, 85, 247, 0.5)' }}
+            style={{ boxShadow: `0 4px 20px -5px ${accentColor}80` }}
           >
             <LayoutDashboard className="w-4 h-4" />
             Return to Dashboard

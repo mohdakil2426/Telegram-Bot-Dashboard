@@ -149,7 +149,7 @@ interface ActivityItemProps {
 function ActivityItem({ activity, index }: ActivityItemProps) {
   const colors = {
     success: { bg: 'bg-green-500', glow: 'shadow-green-500/50' },
-    info: { bg: 'bg-purple-500', glow: 'shadow-purple-500/50' },
+    info: { bg: 'bg-primary', glow: 'shadow-primary/50' },
     warning: { bg: 'bg-yellow-500', glow: 'shadow-yellow-500/50' },
     error: { bg: 'bg-red-500', glow: 'shadow-red-500/50' },
   };

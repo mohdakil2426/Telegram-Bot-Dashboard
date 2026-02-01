@@ -284,6 +284,62 @@ ThemeProvider
 - Theme changes apply instantly without page reload
 - Glass effects toggle backdrop-filter
 
+### Dynamic Accent Color Pattern
+
+The accent color is available in two formats for different use cases:
+
+**1. CSS Variable (HSL) - For Tailwind classes and CSS**
+```css
+/* Variable holds HSL value like "270 91% 65%" */
+--primary: 270 91% 65%;
+
+/* Usage in CSS */
+background: hsl(var(--primary));
+border-color: hsl(var(--primary) / 0.3);  /* with opacity */
+
+/* Usage in Tailwind */
+className="bg-primary text-primary border-primary"
+className="bg-primary/20 hover:bg-primary"  /* with opacity */
+```
+
+**2. JavaScript Hex Value - For inline styles**
+```tsx
+const { accentColor } = useTheme(); // Returns "#a855f7"
+
+// Usage with hex opacity suffix (00-FF)
+style={{ boxShadow: `0 0 15px ${accentColor}80` }}  // 50% opacity
+style={{ background: `${accentColor}25` }}          // ~15% opacity
+
+// Hex opacity reference:
+// FF = 100%, 80 = 50%, 66 = 40%, 4D = 30%, 33 = 20%, 1A = 10%
+```
+
+**3. Component Usage Patterns**
+```tsx
+// For class-based styling (preferred):
+className="bg-primary/10 text-primary border-primary/20"
+
+// For dynamic glow effects:
+style={{ boxShadow: `0 0 30px ${accentColor}66` }}
+
+// For gradient orbs/particles:
+background: `radial-gradient(circle, ${accentColor}14 0%, transparent 70%)`
+```
+
+**4. Available Accent Colors**
+| Name | Hex | HSL |
+|------|-----|-----|
+| Purple | #a855f7 | 270 91% 65% |
+| Blue | #3b82f6 | 217 91% 60% |
+| Green | #22c55e | 142 76% 45% |
+| Amber | #f59e0b | 38 92% 50% |
+| Red | #ef4444 | 0 84% 60% |
+| Pink | #ec4899 | 330 81% 60% |
+| Cyan | #06b6d4 | 189 94% 43% |
+| Orange | #f97316 | 25 95% 53% |
+
+**Note**: Overview cards are intentionally EXCLUDED from accent color changes.
+
 ## Routing Structure
 
 ```typescript

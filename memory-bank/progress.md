@@ -107,6 +107,21 @@
 - [x] Dark mode grid opacity increased to 0.12
 - [x] Donut chart sparkle icons removed from Dashboard and Analytics
 
+### ✅ Dynamic Accent Color System (Complete - Feb 2026)
+- [x] CSS Variables: `--primary` holds HSL value for accent color
+- [x] useTheme hook: Returns `accentColor` hex value
+- [x] Sidebar: Logo, active indicator, nav items, role badge use accent
+- [x] Buttons: All colored buttons use `bg-primary`
+- [x] Toggles: Switch components use `data-[state=checked]:bg-primary`
+- [x] Icons: Settings icons, activity icons use accent color
+- [x] Text: Gradient text, hover states use accent
+- [x] Glows: Card hovers, particles, orbs use accent
+- [x] Focus states: Outline rings use accent
+- [x] Selection: Text highlight uses accent
+- [x] Login page: All purple colors replaced with primary
+- [x] NotFound page: 404 text shadow uses accent
+- [x] Overview cards: Intentionally EXCLUDED from accent color
+
 ### ✅ Theming System (Complete)
 - [x] Dark mode (default)
 - [x] Light mode
@@ -318,6 +333,7 @@
 | Card Design Unification | Feb 2026 | ✅ Complete |
 | AnimatedCounter (All Pages) | Feb 2026 | ✅ Complete |
 | Donut Chart Cleanup | Feb 2026 | ✅ Complete |
+| Dynamic Accent Color System | Feb 2026 | ✅ Complete |
 
 ## Next Milestone
 **Production Readiness**

@@ -2,82 +2,91 @@
 
 ## Current Work Focus
 
-### Status: UI Consistency & Card Design Unification Complete ✅
-Major UI consistency fixes have been implemented to unify overview card designs, animations, and styling across Dashboard, Analytics, and Channels pages.
+### Status: Dynamic Accent Color Implementation Complete ✅
+Comprehensive accent color theming has been implemented across the entire website, allowing all colored elements to dynamically adapt when the user changes the accent color in Settings.
 
 ### Recent Changes (February 1, 2026) - Current Session
 
-#### Overview Card Design Unification
-- **Dashboard StatCard**: Added shimmer effect, sparkline SVG
-- **Analytics StatCard**: Completely redesigned to match Dashboard (shimmer, sparkline, icon styling)
-- **Channels OverviewCard**: Completely redesigned to match Dashboard (shimmer, sparkline, icon styling)
-- **All Cards**: Unified icon container (`w-12 h-12`, gradient background, box shadow), consistent glow effects
+#### Dynamic Accent Color Implementation
+- **CSS Updates** (`index.css`):
+  - `.gradient-text` → Uses `hsl(var(--primary))`
+  - `.premium-card` hover → Border, glow, shadows use `--primary`
+  - `.bg-grid-animated` → Grid lines use `--primary`
+  - `.spotlight` → Glow uses `--primary`
+  - `::selection` → Text highlight uses `--primary`
+  - `*:focus-visible` → Focus outline uses `--primary`
 
-#### AnimatedCounter Implementation
-- **Dashboard**: Already had AnimatedCounter
-- **Analytics**: Added AnimatedCounter with number values and suffix support
-- **Channels**: Added AnimatedCounter with number values and suffix support (e.g., value={1.2} suffix="M")
+- **Component Updates**:
+  - **Sidebar** → Logo uses `bg-primary`, active nav uses `bg-primary/10 text-primary`, glow uses `--primary`
+  - **TiltCard** → Default glow derived from `accentColor` hex value
+  - **MagneticButton** → Primary variant uses `bg-primary`, glow uses `accentColor`
+  - **ParticleBackground** → Connection lines and mouse glow use `accentColor`
+  - **DashboardLayout** → Gradient orbs use `accentColor`
 
-#### Button Styling Fixes
-- **Analytics Export Button**: Changed from `variant="outline"` to `variant="primary"` (filled style)
+- **Page Updates**:
+  - **Login** → Input borders, icons, checkbox, submit button, orbs, form glow, logo, hero glow
+  - **Settings** → Theme preview buttons, glow effects
+  - **Dashboard** → Activity info type uses `bg-primary`
+  - **Channels** → Config button glow uses `--primary`
+  - **NotFound** → Logo, 404 text shadow, button glow use `accentColor`
 
-#### Background Grid Visibility
-- **Dark Mode**: Increased grid opacity from 0.08 to 0.12 for better visibility
-
-#### Donut Chart Cleanup
-- **Dashboard**: Removed Sparkles icon from Status Breakdown chart center
-- **Analytics**: Removed Sparkles icon from Command Usage chart center
-- Both charts now show only the text (percentage/label) without the animated sparkle icon
+#### Animation Controls (Previous Implementation)
+- Global animation toggle with `MotionConfig`
+- Reduced motion support
+- Particle animation toggle
+- Gradient orbs conditional animation
 
 ### Previous Changes (February 1, 2026)
-
-#### Typography Consistency Fixes
-- **Dashboard Header**: Updated to `text-4xl md:text-5xl font-black` for responsive sizing
-- **Analytics Header**: Fixed to match Dashboard typography style
-- **Channels & Groups Header**: Fixed to match Dashboard typography style
-- **Settings Header**: Fixed to match Dashboard typography style
-
-#### Naming Consistency Fixes
-- **Channels Page**: Changed header from "Groups & Channels" to "Channels & Groups" to match sidebar navigation
-
-#### Mobile Sidebar Fixes
-- **Navigation Labels**: Now visible on mobile when sidebar is open
-- **Sidebar Show/Hide**: Properly hides off-screen and slides in when hamburger clicked
-- **Auto-Close**: Sidebar automatically closes when navigating on mobile
+- UI Consistency (Typography across all pages)
+- Card Design Unification (Shimmer, sparkline, icon styling)
+- AnimatedCounter on all pages
+- Mobile Sidebar Fixes
 
 ### Current Priorities
-1. ✅ UI Consistency (Typography across all pages)
-2. ✅ Card Design Consistency (Shimmer, sparkline, icon styling unified)
-3. ✅ AnimatedCounter (Added to Analytics and Channels)
-4. ✅ Button Styling (Export button uses primary variant)
-5. ✅ Donut Charts (Removed sparkle icons, clean text display)
+1. ✅ Dynamic Accent Color (All elements except overview cards)
+2. ✅ Sidebar active/hover states use accent color
+3. ✅ Buttons and toggles use accent color
+4. ✅ Icons and text use accent color
+5. ✅ Glow effects use accent color
 
 ## Active Decisions & Considerations
 
 ### Architecture Decisions
 | Decision | Status | Rationale |
 |----------|--------|-----------|
-| React Context for state | ✅ Implemented | Simple, no Redux needed |
-| Mock API layer | ✅ Implemented | Ready for real API integration |
-| shadcn/ui components | ✅ Implemented | Consistent, accessible UI |
-| Canvas for particles | ✅ Implemented | Performance-critical animation |
-| CSS Variables for theming | ✅ Implemented | Dynamic theme switching |
-| CSS Transitions for sidebar | ✅ Implemented | Better mobile experience |
+| CSS Variables for accent color | ✅ Implemented | Dynamic theming with `--primary` |
+| useTheme hook for accent | ✅ Implemented | Provides both hex and HSL values |
+| Tailwind `primary` class | ✅ Implemented | Automatically uses CSS variable |
+| Hex suffix for opacity | ✅ Implemented | `${accentColor}25` for 15% opacity |
 
 ### Technical Considerations
 
-#### Overview Card Pattern (Unified)
+#### Accent Color Implementation Pattern
 ```tsx
-<TiltCard index={index} className="group" glowColor={`${gradientColor}20`}>
-  <div className="p-6 relative z-10">
-    <div className="absolute inset-0 shimmer pointer-events-none" />
-    <motion.div className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl opacity-0 group-hover:opacity-50 transition-opacity duration-700" />
-    {/* Icon container: w-12 h-12, linear-gradient, boxShadow */}
-    {/* Value: text-4xl font-extrabold with AnimatedCounter */}
-    {/* Sparkline SVG in bottom-right */}
-  </div>
-</TiltCard>
+// In component
+const { accentColor } = useTheme(); // Returns hex like "#a855f7"
+
+// In style attribute
+style={{ boxShadow: `0 0 15px ${accentColor}80` }}
+
+// In className (uses CSS variable)
+className="bg-primary text-primary border-primary"
+
+// In CSS (using HSL variable)
+background: hsl(var(--primary) / 0.15);
 ```
+
+#### Color Option Values
+| Name | Hex | HSL |
+|------|-----|-----|
+| Purple (default) | #a855f7 | 270 91% 65% |
+| Blue | #3b82f6 | 217 91% 60% |
+| Green | #22c55e | 142 76% 45% |
+| Amber | #f59e0b | 38 92% 50% |
+| Red | #ef4444 | 0 84% 60% |
+| Pink | #ec4899 | 330 81% 60% |
+| Cyan | #06b6d4 | 189 94% 43% |
+| Orange | #f97316 | 25 95% 53% |
 
 ## Next Steps (When Development Resumes)
 
@@ -98,6 +107,13 @@ Major UI consistency fixes have been implemented to unify overview card designs,
 
 ## Important Patterns & Preferences
 
+### Accent Color Best Practices
+- Use `text-primary`, `bg-primary`, `border-primary` for Tailwind classes
+- Use `hsl(var(--primary))` in CSS for HSL-based colors
+- Use `${accentColor}XX` in JS for hex with opacity suffix (00-FF)
+- Never hardcode purple/blue colors - always use accent color system
+- Overview cards are EXCLUDED from accent color changes
+
 ### Code Style Preferences
 - Use functional components with hooks
 - Prefer composition over inheritance
@@ -109,18 +125,6 @@ Major UI consistency fixes have been implemented to unify overview card designs,
 - Keep related files close together
 - Use index.ts for clean imports
 - Path aliasing (@/) for all imports
-
-### Responsive Design Patterns
-- Mobile-first approach with `md:` and `lg:` breakpoints
-- Use `lg:hidden` / `hidden lg:block` for responsive visibility
-- Sidebar: collapsed on mobile, expanded on desktop
-- Headers: `text-4xl md:text-5xl` for responsive scaling
-
-### Animation Guidelines
-- Use CSS transitions for simple show/hide effects
-- Use Framer Motion for complex animations
-- Respect reduced-motion preferences
-- Keep animations under 300ms for interactions
 
 ## Environment Notes
 
@@ -136,12 +140,17 @@ c:/Users/akila/OneDrive/Desktop/NewDashboardUi/Version-6/app
 ```
 
 ### Recently Modified Files
-- `src/pages/Dashboard.tsx` - Responsive header
-- `src/pages/Analytics.tsx` - Typography fix
-- `src/pages/Channels.tsx` - Naming + typography fix
-- `src/pages/Settings.tsx` - Typography fix
-- `src/components/layout/Sidebar.tsx` - Mobile responsiveness
-- `src/components/MagneticButton.tsx` - Button layout fix
+- `src/index.css` - Accent color CSS variables
+- `src/components/layout/Sidebar.tsx` - Logo and nav accent colors
+- `src/components/TiltCard.tsx` - Dynamic glow color
+- `src/components/MagneticButton.tsx` - Glow effect accent color
+- `src/components/ParticleBackground.tsx` - Connection lines accent
+- `src/components/layout/DashboardLayout.tsx` - Gradient orbs accent
+- `src/pages/Login.tsx` - All purple colors replaced
+- `src/pages/Settings.tsx` - Preview buttons accent
+- `src/pages/Dashboard.tsx` - Activity info type accent
+- `src/pages/Channels.tsx` - Button glow accent
+- `src/pages/NotFound.tsx` - 404 text shadow accent
 
 ## Communication Notes
 
@@ -149,10 +158,11 @@ c:/Users/akila/OneDrive/Desktop/NewDashboardUi/Version-6/app
 1. Always read ALL Memory Bank files first
 2. Check activeContext.md for current state
 3. Review progress.md for known issues
-4. This project uses mock data - no real API yet
+4. Accent color system uses both CSS vars and JS hex values
+5. Overview cards are intentionally EXCLUDED from accent color
 
 ### Key Implementation Details
-- Sidebar uses CSS transitions (not Framer Motion) for mobile toggle
-- All page headers use consistent `text-4xl md:text-5xl font-black` pattern
-- Navigation labels in sidebar are always visible (no hidden class)
-- Button children use `inline-flex items-center gap-2` for proper layout
+- `--primary` CSS variable holds HSL value (e.g., "270 91% 65%")
+- `accentColor` from useTheme() returns hex (e.g., "#a855f7")
+- Use `hsl(var(--primary) / opacity)` for CSS
+- Use `${accentColor}XX` for JS (XX = hex opacity like 80 for 50%)

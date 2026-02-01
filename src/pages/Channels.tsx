@@ -357,7 +357,7 @@ function AssetCard({ asset, index }: AssetCardProps) {
               ? "border border-[var(--nezuko-border)] text-[var(--text-muted)] hover:bg-[var(--nezuko-surface-hover)] hover:text-[var(--text-primary)]"
               : "bg-primary/10 border border-primary/30 text-primary hover:bg-primary hover:text-white"
           )}
-          style={!isArchived ? { boxShadow: '0 0 15px rgba(168, 85, 247, 0.2)' } : {}}
+          style={!isArchived ? { boxShadow: '0 0 15px hsl(var(--primary) / 0.2)' } : {}}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >

@@ -176,7 +176,7 @@ function LightPreview() {
       <div className="h-3 w-3/4 bg-gray-300 rounded" />
       <div className="h-2 w-1/2 bg-gray-200 rounded" />
       <div className="flex gap-2 mt-auto">
-        <div className="h-6 w-12 bg-purple-500 rounded" />
+        <div className="h-6 w-12 bg-primary rounded" />
         <div className="h-6 w-12 bg-gray-300 rounded" />
       </div>
     </div>
@@ -190,7 +190,7 @@ function DarkPreview() {
       <div className="h-3 w-3/4 bg-gray-700 rounded" />
       <div className="h-2 w-1/2 bg-gray-800 rounded" />
       <div className="flex gap-2 mt-auto">
-        <div className="h-6 w-12 bg-purple-500 rounded" />
+        <div className="h-6 w-12 bg-primary rounded" />
         <div className="h-6 w-12 bg-gray-700 rounded" />
       </div>
     </div>
@@ -205,7 +205,7 @@ function SystemPreview() {
         <div className="h-3 w-3/4 bg-gradient-to-r from-gray-300 to-gray-700 rounded" />
         <div className="h-2 w-1/2 bg-gradient-to-r from-gray-200 to-gray-800 rounded" />
         <div className="flex gap-2 mt-auto">
-          <div className="h-6 w-12 bg-gradient-to-r from-purple-400 to-purple-500 rounded" />
+          <div className="h-6 w-12 bg-primary rounded" />
           <div className="h-6 w-12 bg-gradient-to-r from-gray-300 to-gray-700 rounded" />
         </div>
       </div>

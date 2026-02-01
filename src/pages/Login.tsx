@@ -108,9 +108,9 @@ function ParticleBackground() {
 function FloatingOrbs() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
-      <div className="absolute top-1/2 right-1/3 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse" />
+      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-primary/15 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+      <div className="absolute top-1/2 right-1/3 w-64 h-64 bg-primary/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
     </div>
   );
 }
@@ -118,7 +118,7 @@ function FloatingOrbs() {
 export default function Login() {
   const navigate = useNavigate();
   const { login, isLoading } = useAuth();
-  const { resolvedTheme, toggleTheme } = useTheme();
+  const { resolvedTheme, toggleTheme, accentColor } = useTheme();
   const [email, setEmail] = useState('operator@nezuko.io');
   const [password, setPassword] = useState('password');
   const [showPassword, setShowPassword] = useState(false);
@@ -169,7 +169,7 @@ export default function Login() {
               <div 
                 className="absolute -inset-4 rounded-3xl blur-2xl transition-all duration-1000"
                 style={{ 
-                  background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.4), rgba(59, 130, 246, 0.4))',
+                  background: `linear-gradient(135deg, ${accentColor}66, ${accentColor}33)`,
                   opacity: isHovering ? 1 : 0.5,
                   transform: isHovering ? 'scale(1.1)' : 'scale(1)'
                 }}
@@ -187,7 +187,7 @@ export default function Login() {
             <div className="mt-12 text-center">
               <h1 className="text-5xl md:text-6xl font-black tracking-tight mb-4">
                 <span className="text-white">The Silent</span>{' '}
-                <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
+                <span className="gradient-text">
                   Guardian
                 </span>
               </h1>
@@ -212,14 +212,14 @@ export default function Login() {
             }}
           >
             {/* Glow Effect */}
-            <div className="absolute -inset-px rounded-3xl bg-gradient-to-r from-purple-500/20 via-pink-500/20 to-blue-500/20 blur-sm opacity-50" />
+            <div className="absolute -inset-px rounded-3xl bg-primary/20 blur-sm opacity-50" />
             
             <div className="relative z-10">
               {/* Logo */}
               <div className="text-center mb-10">
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-4 relative group">
-                  <div className="absolute inset-0 bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl blur-lg opacity-50 group-hover:opacity-80 transition-opacity" />
-                  <div className="relative w-full h-full bg-gradient-to-br from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center">
+                  <div className="absolute inset-0 bg-primary rounded-2xl blur-lg opacity-50 group-hover:opacity-80 transition-opacity" />
+                  <div className="relative w-full h-full bg-primary rounded-2xl flex items-center justify-center">
                     <Shield className="w-8 h-8 text-white" />
                   </div>
                 </div>
@@ -234,13 +234,13 @@ export default function Login() {
                     Email Address
                   </Label>
                   <div className="relative group">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30 group-focus-within:text-purple-400 transition-colors" />
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30 group-focus-within:text-primary transition-colors" />
                     <Input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="operator@nezuko.io"
-                      className="pl-12 pr-4 py-3.5 bg-white/5 border-white/10 focus:border-purple-500/50 rounded-xl text-white placeholder-white/20 h-12 transition-all focus:bg-white/10"
+                      className="pl-12 pr-4 py-3.5 bg-white/5 border-white/10 focus:border-primary/50 rounded-xl text-white placeholder-white/20 h-12 transition-all focus:bg-white/10"
                       required
                     />
                   </div>
@@ -252,18 +252,18 @@ export default function Login() {
                     <Label className="text-xs font-bold text-white/40 uppercase tracking-wider">
                       Password
                     </Label>
-                    <button type="button" className="text-xs text-purple-400 hover:text-purple-300 transition-colors">
+                    <button type="button" className="text-xs text-primary hover:text-primary/80 transition-colors">
                       Forgot password?
                     </button>
                   </div>
                   <div className="relative group">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30 group-focus-within:text-purple-400 transition-colors" />
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30 group-focus-within:text-primary transition-colors" />
                     <Input
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="pl-12 pr-12 py-3.5 bg-white/5 border-white/10 focus:border-purple-500/50 rounded-xl text-white placeholder-white/20 h-12 transition-all focus:bg-white/10"
+                      className="pl-12 pr-12 py-3.5 bg-white/5 border-white/10 focus:border-primary/50 rounded-xl text-white placeholder-white/20 h-12 transition-all focus:bg-white/10"
                       required
                     />
                     <button
@@ -281,7 +281,7 @@ export default function Login() {
                   <Checkbox
                     checked={rememberMe}
                     onCheckedChange={(checked) => setRememberMe(checked as boolean)}
-                    className="h-5 w-5 border-white/20 data-[state=checked]:bg-purple-500 data-[state=checked]:border-purple-500"
+                    className="h-5 w-5 border-white/20 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                   />
                   <Label className="ml-3 text-sm text-white/60 cursor-pointer">
                     Remember this device
@@ -296,9 +296,9 @@ export default function Login() {
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full flex items-center justify-center py-3.5 px-4 rounded-xl bg-gradient-to-r from-purple-500 to-blue-500 hover:opacity-90 text-white font-bold transition-all duration-300 transform active:scale-[0.98] h-12 relative overflow-hidden group"
+                  className="w-full flex items-center justify-center py-3.5 px-4 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold transition-all duration-300 transform active:scale-[0.98] h-12 relative overflow-hidden group"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-pink-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="absolute inset-0 bg-primary/80 opacity-0 group-hover:opacity-100 transition-opacity" />
                   {isLoading ? (
                     <div className="relative w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   ) : (
