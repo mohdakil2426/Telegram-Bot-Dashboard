@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { TrendingUp, TrendingDown, Download, Users, Terminal, AlertTriangle, Sparkles } from 'lucide-react';
+import { TrendingUp, TrendingDown, Download, Users, Terminal, AlertTriangle } from 'lucide-react';
 import { mockApi } from '@/data/mockData';
 import type { AnalyticsMetrics, SystemLog, EngagementData, CommandUsage } from '@/types';
 import { cn } from '@/lib/utils';
@@ -18,92 +18,124 @@ import {
   Tooltip,
 } from 'recharts';
 
-// Premium Stat Card
+// Animated Counter Component (matching Dashboard)
+function AnimatedCounter({ value, prefix = '', suffix = '' }: { value: number; prefix?: string; suffix?: string }) {
+  const [displayValue, setDisplayValue] = useState(0);
+  
+  useEffect(() => {
+    const duration = 1500;
+    const steps = 60;
+    const increment = value / steps;
+    let current = 0;
+    
+    const timer = setInterval(() => {
+      current += increment;
+      if (current >= value) {
+        setDisplayValue(value);
+        clearInterval(timer);
+      } else {
+        setDisplayValue(Math.floor(current));
+      }
+    }, duration / steps);
+    
+    return () => clearInterval(timer);
+  }, [value]);
+
+  return (
+    <span className="tabular-nums">
+      {prefix}{displayValue.toLocaleString()}{suffix}
+    </span>
+  );
+}
+
+// Premium Stat Card (matching Dashboard style)
 interface StatCardProps {
   title: string;
-  value: string | number;
+  value: number;
   change: number;
   changeLabel: string;
   icon: React.ElementType;
   gradientColor: string;
   index: number;
+  suffix?: string;
 }
 
-function StatCard({ title, value, change, changeLabel, icon: Icon, gradientColor, index }: StatCardProps) {
-  const [isHovered, setIsHovered] = useState(false);
-  const { resolvedTheme } = useTheme();
-  
+function StatCard({ title, value, change, changeLabel, icon: Icon, gradientColor, index, suffix = '' }: StatCardProps) {
   return (
-    <TiltCard 
-      index={index} 
-      className="p-6"
-      glowColor={`${gradientColor}20`}
-    >
-      <div 
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
-        {/* Gradient Glow Background */}
-        <motion.div 
-          className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl"
-          animate={{ opacity: isHovered ? 0.4 : 0.2 }}
-          transition={{ duration: 0.7 }}
-          style={{ background: gradientColor }}
-        />
-        
+    <TiltCard index={index} className="group" glowColor={`${gradientColor}20`}>
+      <div className="p-6 relative z-10">
         {/* Shimmer Effect */}
         <div className="absolute inset-0 shimmer pointer-events-none" />
         
-        <div className="relative z-10">
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <p className="text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">{title}</p>
-              <motion.h2 
-                className="text-3xl font-extrabold mt-1 origin-left"
-                style={{ color: 'var(--text-primary)' }}
-                whileHover={{ scale: 1.05 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-              >
-                {value}
-              </motion.h2>
-            </div>
-            <motion.div 
-              className="w-11 h-11 rounded-xl flex items-center justify-center"
-              style={{ 
-                background: `${gradientColor}${resolvedTheme === 'dark' ? '20' : '15'}`, 
-                border: `1px solid ${gradientColor}${resolvedTheme === 'dark' ? '40' : '30'}` 
-              }}
-              whileHover={{ scale: 1.1, rotate: 3 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-            >
-              <Icon className="w-5 h-5" style={{ color: gradientColor }} />
-            </motion.div>
+        {/* Top Glow */}
+        <motion.div 
+          className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl opacity-0 group-hover:opacity-50 transition-opacity duration-700"
+          style={{ background: gradientColor }}
+        />
+        
+        <div className="flex justify-between items-start mb-4 relative">
+          <div>
+            <p className="text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">{title}</p>
           </div>
-          
-          <div className="flex items-center gap-3">
-            <motion.span 
-              className={cn(
-                "inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all duration-300",
-                change >= 0 
-                  ? "bg-green-500/10 text-green-500 border-green-500/20" 
-                  : "bg-red-500/10 text-red-500 border-red-500/20"
-              )}
-              whileHover={{ scale: 1.05 }}
-            >
-              {change >= 0 ? <TrendingUp className="w-3 h-3 mr-1" /> : <TrendingDown className="w-3 h-3 mr-1" />}
-              {Math.abs(change)}%
-            </motion.span>
-            <span className="text-xs text-[var(--text-muted)]">{changeLabel}</span>
-          </div>
+          <motion.div 
+            className="w-12 h-12 rounded-xl flex items-center justify-center"
+            style={{ 
+              background: `linear-gradient(135deg, ${gradientColor}30, ${gradientColor}10)`,
+              border: `1px solid ${gradientColor}40`,
+              boxShadow: `0 8px 32px ${gradientColor}30`
+            }}
+            whileHover={{ scale: 1.1, rotate: 6 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+          >
+            <Icon className="w-5 h-5" style={{ color: gradientColor }} />
+          </motion.div>
         </div>
         
-        {/* Bottom Gradient Line */}
-        <motion.div 
-          className="absolute bottom-0 left-0 right-0 h-0.5"
-          style={{ background: `linear-gradient(90deg, ${gradientColor}, transparent)` }}
-          animate={{ opacity: isHovered ? 1 : 0 }}
-          transition={{ duration: 0.5 }}
-        />
+        <motion.h2 
+          className="text-4xl font-extrabold mb-3 origin-left"
+          style={{ color: 'var(--text-primary)' }}
+          whileHover={{ scale: 1.05 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+        >
+          <AnimatedCounter value={value} suffix={suffix} />
+        </motion.h2>
+        
+        <div className="flex items-center gap-3">
+          <motion.span 
+            className={cn(
+              "inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border",
+              change >= 0 
+                ? "bg-green-500/10 text-green-500 border-green-500/20" 
+                : "bg-red-500/10 text-red-500 border-red-500/20"
+            )}
+            whileHover={{ scale: 1.05 }}
+          >
+            {change >= 0 ? <TrendingUp className="w-3 h-3 mr-1" /> : <TrendingDown className="w-3 h-3 mr-1" />}
+            {change >= 0 ? '+' : ''}{Math.abs(change)}%
+          </motion.span>
+          <span className="text-xs text-[var(--text-muted)]">{changeLabel}</span>
+        </div>
+        
+        {/* Sparkline */}
+        <svg className="absolute bottom-4 right-4 w-24 h-10 opacity-30 group-hover:opacity-60 transition-opacity" viewBox="0 0 100 40" fill="none">
+          <path 
+            d="M0 35 Q 15 30, 30 25 T 60 20 T 100 5" 
+            stroke={gradientColor} 
+            strokeWidth="2.5" 
+            strokeLinecap="round"
+            className="drop-shadow-lg"
+          />
+          <defs>
+            <linearGradient id={`analytics-grad-${index}`} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor={gradientColor} stopOpacity="0.3" />
+              <stop offset="100%" stopColor={gradientColor} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path 
+            d="M0 35 Q 15 30, 30 25 T 60 20 T 100 5 V 40 H 0 Z" 
+            fill={`url(#analytics-grad-${index})`}
+          />
+        </svg>
       </div>
     </TiltCard>
   );
@@ -306,7 +338,7 @@ export default function Analytics() {
               ))}
             </div>
             <MagneticButton 
-              variant="outline"
+              variant="primary"
               onClick={handleExport}
               disabled={isExporting}
             >
@@ -329,7 +361,7 @@ export default function Analytics() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <StatCard
           title="Total Active Users"
-          value={metrics.totalActiveUsers.toLocaleString()}
+          value={metrics.totalActiveUsers}
           change={metrics.activeUsersChange}
           changeLabel="vs last period"
           icon={Users}
@@ -338,7 +370,7 @@ export default function Analytics() {
         />
         <StatCard
           title="Commands Executed"
-          value={metrics.commandsExecuted.toLocaleString()}
+          value={metrics.commandsExecuted}
           change={metrics.commandsChange}
           changeLabel="vs last period"
           icon={Terminal}
@@ -347,12 +379,13 @@ export default function Analytics() {
         />
         <StatCard
           title="System Error Rate"
-          value={metrics.errorRate + '%'}
+          value={metrics.errorRate}
           change={metrics.errorRateChange}
           changeLabel="Improvement"
           icon={AlertTriangle}
           gradientColor="#10b981"
           index={2}
+          suffix="%"
         />
       </div>
 
@@ -464,12 +497,6 @@ export default function Analytics() {
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <motion.div
-                  animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{ duration: 4, repeat: Infinity }}
-                >
-                  <Sparkles className="w-5 h-5 mb-1" style={{ color: accentColor }} />
-                </motion.div>
                 <span className="text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Top</span>
                 <span className="text-xs text-[var(--text-muted)]">Categories</span>
               </div>

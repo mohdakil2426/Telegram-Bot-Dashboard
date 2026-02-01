@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Search, Bell, Plus, TrendingUp, Users, Tag, Verified, Zap, Sparkles, Activity } from 'lucide-react';
+import { Search, Bell, Plus, TrendingUp, Users, Tag, Verified, Zap, Activity } from 'lucide-react';
 import { mockApi } from '@/data/mockData';
 import type { DashboardStats, ChartDataPoint, ActivityLog } from '@/types';
 import { useTheme } from '@/hooks/useTheme';
@@ -63,6 +63,9 @@ function StatCard({ title, value, prefix = '', suffix = '', change, icon: Icon, 
   return (
     <TiltCard index={index} className="group" glowColor={`${gradientColor}20`}>
       <div className="p-6 relative z-10">
+        {/* Shimmer Effect */}
+        <div className="absolute inset-0 shimmer pointer-events-none" />
+        
         {/* Top Glow */}
         <motion.div 
           className="absolute -top-20 -right-20 w-40 h-40 rounded-full blur-3xl opacity-0 group-hover:opacity-50 transition-opacity duration-700"
@@ -420,12 +423,6 @@ export default function Dashboard() {
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <motion.div
-                  animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{ duration: 4, repeat: Infinity }}
-                >
-                  <Sparkles className="w-6 h-6 text-primary mb-1" />
-                </motion.div>
                 <span className="text-4xl font-black text-[var(--text-primary)]">98%</span>
                 <span className="text-xs text-[var(--text-muted)] uppercase tracking-wider">Active</span>
               </div>
